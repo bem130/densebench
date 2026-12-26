@@ -1,6 +1,6 @@
 # Densebench Design System
 
-Densebench は、描画、回路設計、テキスト編集、計測、分析などに用いる高密度な作業環境のための GUI デザインシステムである。主領域を広く確保し、操作部品を左端または上端に集約する。ダークモードを既定とし、ライトモードにも切り替えられる。
+Densebench Design System (DBDS) は、描画、回路設計、テキスト編集、計測、分析などに用いる高密度な作業環境のための GUI デザインシステムである。主領域を広く確保し、操作部品を左端または上端に集約する。ダークモードを既定とし、ライトモードにも切り替えられる。
 
 [設計書](https://bem130.github.io/densebench/) · [操作部品の見本](https://bem130.github.io/densebench/controls.html) · [分割と配置の見本](https://bem130.github.io/densebench/lab/) · [目次](docs/SUMMARY.md)
 

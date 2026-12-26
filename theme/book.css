@@ -85,17 +85,25 @@ main .db-figure { margin: 1.7rem 0; font-size: .94em; }
 .db-plan > .db-span { grid-row: span 2; }
 .db-plan > .db-major { border-color: #c99744; background: #f7a6241c; }
 .db-scale { border: 1px solid var(--table-border-color); padding: .8em; }
-.db-scale input, .db-scale button { font: inherit; color: inherit; background: var(--sidebar-bg); border: 1px solid var(--icons); padding: .16em .5em; }
+.db-scale input, .db-scale button, .db-scale select { font: inherit; color: inherit; background: var(--sidebar-bg); border: 1px solid var(--icons); padding: .16em .5em; }
+.db-scale .db-options { gap: .4em .8em; }
+.db-scale output { min-width: 16em; color: var(--links); font-variant-numeric: tabular-nums; }
+.db-scale-box { container-type: inline-size; margin-inline: auto; }
+.db-scale[data-method=pan] .db-scale-box { max-width: 24em; }
 .db-scale input { width: 6em; text-align: right; font-family: var(--dbds-mono); font-variant-numeric: tabular-nums; }
 .db-swatch { display:inline-block; vertical-align:-.12em; margin-right:.45em; width:1.4em; height:1em; border:1px solid #777; background:var(--sample); }
 .db-swatch + code { white-space: nowrap; }
 .db-scale button { cursor: pointer; }
-.db-rail { height: 4em; margin: 1em 2em 0; position: relative; touch-action: none; user-select: none; cursor: ew-resize; }
+.db-rail { height: 4em; margin: 1em 2.6em 0; position: relative; touch-action: none; user-select: none; cursor: ew-resize; }
 .db-rail:focus-visible { outline: 2px solid var(--links); outline-offset: .4em; }
 .db-track { position: absolute; height: .24em; top: 1em; background: var(--icons); }
 .db-thumb { position: absolute; top: .56em; width: 1.1em; height: 1.1em; border-radius: 50%; background: var(--links); transform: translateX(-50%); }
 .db-rail span { position: absolute; transform: translateX(-50%); top: 1.8em; white-space: nowrap; font-size: .9em; font-variant-numeric: tabular-nums; }
 .db-rail [data-end] { font-weight: bold; }
+.db-rail span::before { content: ''; position: absolute; height: .35em; width: 1px; left: 50%; top: -.35em; background: var(--icons); }
+@container (max-width: 39em) {
+  .db-scale[data-method=expand] .db-rail span:not([data-end]) { color: transparent; }
+}
 .db-scope-note { color: var(--icons); font-size: .9em; }
 .db-scope-note:has(+ [data-playground]:focus-within) { color: var(--links); }
 main .db-scope-note + [data-playground] { margin-top: .25em; }
@@ -125,7 +133,20 @@ main [data-playground]:focus-within { border-color: var(--links); }
 .db-items span { font-size: .85em; }
 .db-relative input[type=number] { width: 9em; }
 .db-adjust { display: grid; grid-template-columns: 2.5em 1fr 2.5em; gap: .5em; margin: .7em 0; }
-.db-drag { background: var(--sidebar-bg); border: 1px solid var(--icons); color: var(--links); text-align: center; padding: .5em .1em; cursor: ew-resize; touch-action: none; user-select: none; }
+.db-drag { position: relative; height: 2.7em; margin: 0 .6em; cursor: ew-resize; touch-action: none; user-select: none; }
+.db-drag::before { content: ''; position: absolute; inset: 50% 0 auto; height: .22em; background: var(--icons); transform: translateY(-50%); }
+.db-drag::after { content: ''; position: absolute; left: 50%; height: 1.25em; top: 50%; border-left: 1px solid var(--icons); transform: translateY(-50%); }
+.db-drag .db-thumb { z-index: 1; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.db-motion { font-size: .9em; font-variant-numeric: tabular-nums; }
+.db-motion .current { color: var(--dbds-accent); }
+.db-motion .previous { color: var(--dbds-focus); }
+.db-motion div { display: flex; flex-wrap: wrap; gap: .1em 1em; }
+.db-motion svg { display: block; width: 100%; height: 23em; overflow: visible; }
+.db-motion text { font: .9em var(--dbds-mono); fill: currentColor; }
+.db-motion .grid { stroke: var(--dbds-grid); fill: none; }
+.db-motion .zero { stroke: var(--dbds-border); fill: none; }
+.db-motion .trace { stroke: currentColor; stroke-width: 2; fill: none; stroke-linejoin: round; }
+.db-motion .previous.trace { stroke-dasharray: 5 3; }
 @media print { .db-scale, .db-controls { display: none; } }
 @media(max-width: 700px) {
   .content main p a { overflow-wrap: normal; }

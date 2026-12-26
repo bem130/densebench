@@ -122,6 +122,7 @@ function mountRelative(figure) {
   const field = figure.querySelector('input[type=number]');
   const adaptive = figure.querySelector('input[type=checkbox]');
   const pad = figure.querySelector('.db-drag');
+  const thumb = pad.querySelector('.db-thumb');
   let value = 0, drag = null;
   function set(next) {
     if (Number.isFinite(next)) value = next;
@@ -143,24 +144,35 @@ function mountRelative(figure) {
   }
   pad.onpointerdown = e => {
     if (drag || e.button !== 0) return;
-    pad.focus();
+    pad.focus({preventScroll:true});
     pad.setPointerCapture(e.pointerId);
     drag = { id: e.pointerId, x: e.clientX, time: e.timeStamp, origin: value,
+      startX: e.clientX, startTime: e.timeStamp, width: pad.getBoundingClientRect().width,
       em: parseFloat(getComputedStyle(pad).fontSize), adaptive: adaptive.checked, delta: 0 };
+    pad.dispatchEvent(new CustomEvent('motionstart',{ detail: drag.adaptive }));
   };
   function move(e) {
     if (!drag || drag.id !== e.pointerId) return;
     const distance = (e.clientX - drag.x) / drag.em;
-    drag.delta += DensebenchControls.movement(distance, e.timeStamp - drag.time, drag.adaptive);
+    const elapsed = Math.max(1, e.timeStamp - drag.time);
+    drag.delta += DensebenchControls.movement(distance, elapsed, drag.adaptive);
     drag.x = e.clientX;
     drag.time = e.timeStamp;
     set(drag.origin + Math.round(drag.delta * 1000) / 1000);
+    const px = e.clientX - drag.startX;
+    thumb.style.left = Math.max(0, Math.min(100, 50 + px * 100 / drag.width)) + '%';
+    pad.dispatchEvent(new CustomEvent('motionsample',{ detail: {
+      t: (e.timeStamp - drag.startTime) / 1000, position: px / drag.em,
+      speed: distance * 1000 / elapsed, delta: value - drag.origin,
+    }}));
   }
   function finish(cancel) {
     if (!drag) return;
     const { id, origin } = drag;
     drag = null;
     if (cancel) set(origin);
+    thumb.style.left = '50%';
+    pad.dispatchEvent(new CustomEvent('motionend',{ detail: cancel }));
     if (pad.hasPointerCapture(id)) pad.releasePointerCapture(id);
   }
   pad.onpointermove = move;
