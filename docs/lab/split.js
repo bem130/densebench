@@ -100,9 +100,13 @@ const DensebenchSplit = (() => {
     if (Math.abs(step) < 1e-8) return root;
     function update(node, depth) {
       if (depth === path.length) {
-        const weights = widths.slice();
-        weights[i] += step;
-        weights[i+1] -= step;
+        // The shrinking child is above its minimum, so its length gives
+        // the current length per weight unit even if siblings are clamped.
+        const weights = node.weights.slice();
+        const shrinking = step > 0 ? i+1 : i;
+        const unit = widths[shrinking] / weights[shrinking];
+        weights[i] = (widths[i] + step) / unit;
+        weights[i+1] = (widths[i+1] - step) / unit;
         return { ...node, weights };
       }
       const children = node.children.slice(), j = path[depth];

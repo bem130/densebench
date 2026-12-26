@@ -8,7 +8,7 @@ const stack = [];
 const offsets = new Map();
 const narrow = matchMedia('(max-width: 48rem)');
 let direction = 'auto', active = 'A', maximized = null, drag = null, showExplorer = null;
-let focusAxis, spec;
+let focusAxis, spec, beforeZoom;
 const files = {
   '観測/信号/重ね表示': 'both',
   '観測/信号/入力': 'input',
@@ -125,10 +125,19 @@ function render() {
   $('files').setAttribute('aria-expanded',String(visible));
   const unit = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const w = stage.clientWidth, h = stage.clientHeight;
-  focusAxis = direction === 'auto' ? (w >= 39*unit && w > h ? 'x':'y') : direction;
-  if (!models.has(focusAxis)) models.set(focusAxis,initial(focusAxis));
-  const tree = maximized ? leaf(maximized) : models.get(focusAxis);
   const options = {gap:Math.max(6,unit*.44),min:()=>[unit*10.4,unit*6],scale:devicePixelRatio};
+  for (const axis of ['x','y']) if (!models.has(axis)) models.set(axis,initial(axis));
+  if (direction === 'auto') {
+    const fits = axis => {
+      const [mw,mh] = layout(models.get(axis),{x:0,y:0,w,h},options).minimum;
+      return w >= mw && h >= mh;
+    };
+    const horizontal = fits('x'), vertical = fits('y');
+    const margin = focusAxis === 'y' ? unit : 0;
+    const preferHorizontal = w >= 39*unit+margin && w > h+margin;
+    focusAxis = (horizontal === vertical ? preferHorizontal : horizontal) ? 'x' : 'y';
+  } else focusAxis = direction;
+  const tree = maximized ? leaf(maximized) : models.get(focusAxis);
   const [minW,minH] = layout(tree,{x:0,y:0,w,h},options).minimum;
   spec = layout(tree,{x:0,y:0,w:Math.max(w,minW),h:Math.max(h,minH)},options);
   for (const el of stage.querySelectorAll('.pane')) {
@@ -136,6 +145,7 @@ function render() {
     offsets.set(el.dataset.key, [view.scrollLeft,view.scrollTop]);
   }
   const last = document.activeElement.id;
+  const position = [stage.scrollLeft, stage.scrollTop];
   stage.replaceChildren();
   for (const [id,r] of spec.panels) {
     const panel = make('section','pane'), head = make('div','head');
@@ -150,9 +160,10 @@ function render() {
     zoom.id = 'zoom-'+id;
     zoom.onclick = () => {
       active = id;
+      if (!maximized) beforeZoom = [stage.scrollLeft, stage.scrollTop];
       maximized = maximized ? null:id;
-      stage.scrollTo(0,0);
       render();
+      stage.scrollTo(...(maximized ? [0,0] : beforeZoom));
       say(maximized ? '単独表示 · 戻すと分割表示を復元' : '分割表示');
     };
     const view = make('div','view');
@@ -191,6 +202,7 @@ function render() {
   $('apply').disabled = Boolean(maximized);
   $('undo').disabled = !stack.length || Boolean(maximized);
   updateFocus(active);
+  stage.scrollTo(...position);
   if (last && stage.contains($(last))) $(last).focus({preventScroll:true});
 }
 function change(from,to,side) {
@@ -265,8 +277,8 @@ $('undo').onclick=()=>{
   const prev=stack.pop();
   if(!prev)return;
   models.set(prev.axis,prev.tree);
-  if(prev.axis!==focusAxis)direction=$('direction').value=prev.axis;
-  render();say('直前の配置を復元');
+  render();
+  say((prev.axis==='x'?'左右':'上下')+'の直前の配置を復元');
 };
 $('reset').onclick=()=>{models.clear();stack.length=0;direction=$('direction').value='auto';maximized=showExplorer=null;render();say('配置を初期化');};
 function setScale(n){
@@ -275,7 +287,11 @@ function setScale(n){
   render();
 }
 $('range').oninput=e=>setScale(e.target.valueAsNumber);
-$('size').onchange=e=>setScale(e.target.validity.valid && e.target.value ? e.target.valueAsNumber : $('range').valueAsNumber);
+$('size').onchange=e=>{
+  const valid=e.target.validity.valid && e.target.value;
+  setScale(valid ? e.target.valueAsNumber : $('range').valueAsNumber);
+  if(!valid) say('UI 倍率は 80～150% の整数で指定する。直前の倍率を維持した。');
+};
 $('size').onkeydown=e=>{if(e.key==='Escape')e.target.value=$('range').value;if(['Enter','Escape'].includes(e.key))e.target.blur();};
 $('normal').onclick=()=>setScale(100);
 $('full').onclick=async()=>{

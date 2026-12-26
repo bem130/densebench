@@ -26,6 +26,23 @@ test('nested minimum sizes propagate before the remaining space is distributed',
   assert.deepEqual([...panels.values()].map(p=>p.w),[450,400,400,200]);
 });
 
+test('dragging a different boundary does not turn a temporary minimum into a new weight', () => {
+  const original = split('x', ['A','B','C'].map(leaf), [1,4,2]);
+  const options = { min:id => [id === 'A' ? 150 : 100, 30] };
+  const narrow = { ...box, w:710 };
+  const before = layout(original,narrow,options);
+  const edited = resize(original,before.bars[1],40);
+  const after = layout(edited,narrow,options);
+  assert.equal(after.panels.get('B').w,before.panels.get('B').w+40);
+  assert.equal(after.panels.get('A').w,150);
+  assert.equal(layout(edited,box,options).panels.get('A').w,150);
+  assert.equal(edited.weights[0],original.weights[0]);
+  const enlarged = resize(original,before.bars[0],30);
+  const expanded = layout(enlarged,narrow,options);
+  assert.equal(expanded.panels.get('A').w,180);
+  assert.deepEqual(expanded.panels.get('C'),before.panels.get('C'));
+});
+
 test('fractional boundaries tile the parent exactly, including narrow and empty boxes', () => {
   for (const axis of ['x','y']) for (const scale of [1,1.25,1.5,2,3]) {
     const node = split(axis, [leaf('L'), tree, leaf('R'), leaf('P'), leaf('Q')], [1,5,1,2,3]);

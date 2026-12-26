@@ -40,6 +40,14 @@ body { font-family: "Segoe UI", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP",
 .build-id { font: 1.28rem Consolas, monospace; align-self: center; white-space: nowrap; color: var(--links); padding: 0 .6rem; }
 main .db-figure { margin: 1.7rem 0; font-size: .94em; }
 .db-figure figcaption { margin-top: .6rem; }
+.db-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr)); gap: .6em; }
+.db-charts svg { width: 100%; background: var(--sidebar-bg); border: 1px solid var(--table-border-color); }
+.db-charts text { fill: currentColor; font-size: 13px; }
+.db-charts path { fill: none; stroke: currentColor; }
+.db-axis { opacity: .35; }
+.db-marker { stroke-dasharray: 2 2; }
+.db-charts .db-series-a { stroke: #1499bc; stroke-width: 2.5; }
+.db-charts .db-series-b { stroke: #ce8116; stroke-width: 2.5; stroke-dasharray: 6 3; }
 .db-plan { display: grid; gap: 4px; grid-template-columns: 1fr 4fr 2fr; grid-template-rows: 2fr 1fr; min-height: 16rem; }
 .db-plan > span { border: 1px solid #5687a4; background: #529dce20; display: grid; place-items: center; }
 .db-plan > .db-span { grid-row: span 2; }

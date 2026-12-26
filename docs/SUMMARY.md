@@ -8,18 +8,18 @@
 - [機能の選定](decisions.md)
 - [自動調整と手動指定](settings.md)
 
-# 表示の基礎
+# 画面構成
 
 - [領域の配分](space.md)
 - [画面への適応](adaptive.md)
-- [視覚表現](visual.md)
-
-# 操作と部品
-
 - [分割と配置換え](split.md)
+
+# 表示と操作
+
+- [視覚表現](visual.md)
+- [選択と状態表示](selection.md)
 - [全画面・最大化・ズーム](focus.md)
 - [数値入力とスライダー](numeric.md)
-- [選択と状態表示](selection.md)
 
 # 作業別の構成
 
@@ -27,7 +27,7 @@
 - [盤面と作図](canvas.md)
 - [階層とエクスプローラー](workspace.md)
 
-# 評価
+# 操作例と評価
 
-- [設計の検証](review.md)
 - [操作見本](examples.md)
+- [設計の検証](review.md)
