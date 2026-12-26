@@ -1,0 +1,16 @@
+@font-face {
+  font-family: "Klee One";
+  font-weight: 400;
+  font-display: swap;
+  src: local("Klee One Regular"), local("KleeOne-Regular"), url("fonts/KleeOne-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Klee One";
+  font-weight: 600;
+  font-display: swap;
+  src: local("Klee One SemiBold"), local("KleeOne-SemiBold"), url("fonts/KleeOne-SemiBold.woff2") format("woff2");
+}
+:root {
+  --dbds-font: "Klee One", "Yu Mincho", serif;
+  --dbds-mono: Consolas, "Liberation Mono", monospace;
+}

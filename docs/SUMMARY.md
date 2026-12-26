@@ -6,6 +6,7 @@
 
 - [原則](principles.md)
 - [機能の選定](decisions.md)
+- [状態と操作](state.md)
 - [自動調整と手動指定](settings.md)
 
 # 画面構成
@@ -18,6 +19,7 @@
 
 - [視覚表現](visual.md)
 - [選択と状態表示](selection.md)
+- [入力方法と操作の等価性](input.md)
 - [全画面・最大化・ズーム](focus.md)
 - [数値入力とスライダー](numeric.md)
 

@@ -16,7 +16,9 @@ const files = {
   '観測/記録/数値表': 'table',
   'プログラム/式': 'code',
   'プログラム/構文木/加算': 'sum',
-  'プログラム/構文木/乗算': 'product'
+  'プログラム/構文木/乗算': 'product',
+  '資料/Markdown 表示': 'preview',
+  '資料/Markdown 原文': 'source'
 };
 const labels = Object.keys(files);
 const content = { A: labels[0], B: labels[1], C: labels[2], D: labels[3] };
@@ -71,13 +73,44 @@ function buildTree() {
     dirs.get(key).append(button);
   }
 }
-const sample = (i,offset) => Math.sin(i * .10 + offset) * .7 + Math.sin(i * .23) * .12;
+// Reuse the two representations built by mdBook from the same sample.
+let record;
+async function drawRecord(type, view) {
+  try {
+    record ??= fetch('../examples.html').then(async response => {
+      if (!response.ok) throw Error('Missing example');
+      return new DOMParser().parseFromString(await response.text(),'text/html');
+    });
+    const page = await record;
+    const node = page.getElementById('record-'+type).cloneNode(true);
+    if (type==='source') node.replaceChildren(node.querySelector('pre'));
+    node.removeAttribute('id');
+    node.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    node.querySelectorAll('a.header').forEach(el=>el.replaceWith(...el.childNodes));
+    node.className=type;
+    view.append(node);
+    const pane=view.parentElement;
+    if (pane) view.scrollTo(...(offsets.get(pane.dataset.key) || [0,0]));
+  } catch {
+    record = undefined;
+    view.textContent='資料を読み込めない。接続を確認し、項目を再選択する。';
+  }
+}
 function draw(path, view) {
   const type = files[path];
-  if (type === 'table') {
-    let text = ' t    入力    出力\n';
-    for (let i=0;i<100;i++) text += [String(i).padStart(2),...([0,.8].map(o=>sample(i,o).toFixed(3).padStart(7)))].join(' ')+'\n';
-    view.append(make('pre','',text));
+  if (type==='preview' || type==='source') {
+    drawRecord(type,view);
+  } else if (type === 'table') {
+    view.classList.add('records');
+    const table = make('table','samples');
+    const head = table.createTHead().insertRow();
+    for (const label of ['時間 (s)','入力 (mm)','出力 (mm)']) head.append(make('th','',label));
+    const tbody=table.createTBody();
+    for (const {time,input,output} of DensebenchPlot.samples) {
+      const row=tbody.insertRow();
+      for (const value of [time.toFixed(1),input.toFixed(3),output.toFixed(3)]) row.insertCell().textContent=value;
+    }
+    view.append(table);
   } else if (['code','sum','product'].includes(type)) {
     const pre = make('pre');
     const code = 'y = a + b × c';
@@ -87,27 +120,10 @@ function draw(path, view) {
     view.append(pre);
   } else {
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('viewBox','0 0 100 100');
-    svg.setAttribute('preserveAspectRatio','none');
+    view.classList.add('plot');
+    svg.dataset.series=type;
     svg.setAttribute('role','img');
-    svg.setAttribute('aria-label','模擬信号の波形 '+title(path));
-    function line(points,color) {
-      const el = document.createElementNS(svg.namespaceURI,'polyline');
-      el.setAttribute('fill','none');
-      el.setAttribute('stroke',color);
-      if (color === '#fab946') el.setAttribute('stroke-dasharray','7 3');
-      el.setAttribute('vector-effect','non-scaling-stroke');
-      el.setAttribute('stroke-width',color === '#293640' ? '1' : '2');
-      el.setAttribute('points',points);
-      svg.append(el);
-    }
-    for (let i=0;i<=100;i+=10) {
-      line(i+',0 '+i+',100','#293640');
-      line('0,'+i+' 100,'+i,'#293640');
-    }
-    for (const [key,offset,color] of [['input',0,'#3cbee6'],['output',.8,'#fab946']])
-      if (type === key || type === 'both')
-        line(Array.from({length:101},(_,i)=>i+','+(50-sample(i,offset)*48)).join(' '),color);
+    svg.setAttribute('aria-label',title(path)+'　時間 0～10 秒、変位 ±'+$('extent').value+' mm。測定値は数値表を参照。');
     view.append(svg);
   }
 }
@@ -125,7 +141,7 @@ function render() {
   $('files').setAttribute('aria-expanded',String(visible));
   const unit = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const w = stage.clientWidth, h = stage.clientHeight;
-  const options = {gap:Math.max(6,unit*.44),min:()=>[unit*10.4,unit*6],scale:devicePixelRatio};
+  const options = layoutOptions(unit);
   for (const axis of ['x','y']) if (!models.has(axis)) models.set(axis,initial(axis));
   if (direction === 'auto') {
     const fits = axis => {
@@ -171,17 +187,25 @@ function render() {
     head.append(grip,zoom);
     panel.append(head,view);
     panel.onpointerdown = () => updateFocus(id);
-    panel.onfocusin = () => updateFocus(id);
     bounds(panel,r);
     stage.append(panel);
     view.scrollTo(...(offsets.get(panel.dataset.key) || [0,0]));
   }
+  for (const svg of stage.querySelectorAll('.plot svg')) DensebenchPlot.draw(svg,Number($('extent').value));
+  const boundary = $('boundary');
+  const lastBoundary = boundary.value;
+  boundary.replaceChildren();
   spec.bars.forEach((bar,index)=>{
+    const parent = bar.path.reduce((n,j)=>n.children[j],tree);
+    const ids = n=>n.children?n.children.map(ids).join(''):n.id;
+    const name=ids(parent.children[bar.i])+' / '+ids(parent.children[bar.i+1]);
+    boundary.add(new Option(name,String(index)));
     const el = make('div','bar '+bar.axis);
     el.id = 'bar-'+index;
     el.tabIndex = 0;
     el.setAttribute('role','separator');
-    el.setAttribute('aria-label','境界 '+(index+1));
+    el.setAttribute('aria-label','境界 '+name);
+    el.onfocus = () => { boundary.value=String(index); showDirections(); };
     el.setAttribute('aria-orientation',bar.axis==='x'?'vertical':'horizontal');
     const { widths, mins, i } = bar;
     el.setAttribute('aria-valuemin',Math.round(mins[i]));
@@ -193,18 +217,44 @@ function render() {
       const keys = bar.axis === 'x' ? ['ArrowLeft','ArrowRight']:['ArrowUp','ArrowDown'];
       if (!keys.includes(e.key)) return;
       e.preventDefault();
-      const tree = models.get(focusAxis);
-      const next = resize(tree,bar,e.key===keys[0]?-8:8);
-      if (tree!==next) { remember(); models.set(focusAxis,next); render(); }
+      adjust(bar,e.key===keys[0]?-8:8);
     };
     stage.append(el);
   });
+  if (lastBoundary && spec.bars[lastBoundary]) boundary.value=lastBoundary;
+  showDirections();
   $('apply').disabled = Boolean(maximized);
   $('undo').disabled = !stack.length || Boolean(maximized);
   updateFocus(active);
   stage.scrollTo(...position);
   if (last && stage.contains($(last))) $(last).focus({preventScroll:true});
 }
+function layoutOptions(unit) {
+  const touch = matchMedia('(any-pointer: coarse)').matches;
+  return {gap:Math.max(touch?12:6,unit*.44),min:()=>[unit*10.4,unit*(touch?7.5:6)],scale:devicePixelRatio};
+}
+function adjust(bar,delta) {
+  const tree = models.get(focusAxis);
+  const next = resize(tree,bar,delta);
+  if (tree!==next) { remember(); models.set(focusAxis,next); render(); }
+}
+function showDirections() {
+  const bar=spec.bars[$('boundary').value];
+  $('edges').hidden=!bar;
+  if (!bar) return;
+  const labels=bar.axis==='x'?['←','→']:['↑','↓'];
+  const names=bar.axis==='x'?['左','右']:['上','下'];
+  ['decrease','increase'].forEach((id,i)=>{
+    const button=$(id);
+    button.textContent=labels[i];
+    const shrinking=bar.i+i;
+    button.disabled=bar.widths[shrinking]-bar.mins[shrinking]<1e-8;
+    button.setAttribute('aria-label','境界を'+names[i]+'へ移動');
+    button.onclick=()=>adjust(bar,i?8:-8);
+  });
+}
+$('boundary').onchange=showDirections;
+$('extent').onchange=()=>{render();say('変位の表示範囲を変更。記録値は維持。');};
 function change(from,to,side) {
   if (from === to || maximized) return say('異なるパネルを指定する');
   remember();
@@ -242,7 +292,7 @@ stage.onpointermove = e => {
     hint.id='hint';
     const next=move(origin,source,id,side);
     const unit=parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const opts={gap:Math.max(6,unit*.44),min:()=>[unit*10.4,unit*6],scale:devicePixelRatio};
+    const opts=layoutOptions(unit);
     const box={x:0,y:0,w:stage.clientWidth,h:stage.clientHeight};
     const [mw,mh]=layout(next,box,opts).minimum;
     bounds(hint,layout(next,{...box,w:Math.max(mw,box.w),h:Math.max(mh,box.h)},opts).panels.get(source));

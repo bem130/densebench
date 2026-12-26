@@ -2,8 +2,11 @@
 <html lang="ja">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000">
 <title>分割と配置の操作見本 · Densebench</title>
 <link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="palette.css">
 <link rel="stylesheet" href="densebench.css">
 <link rel="stylesheet" href="lab.css">
 <body class="dbds">
@@ -12,6 +15,10 @@
   <strong>配置の操作見本</strong>
   <button id="files" aria-controls="explorer" aria-expanded="true">階層</button>
   <label>配置 <select id="direction"><option value="auto">自動</option><option value="x">左右</option><option value="y">上下</option></select></label>
+  <label>縦軸 <select id="extent" aria-label="縦軸の表示範囲">
+    <option value="10">±10 mm</option><option value="20">±20 mm</option><option value="50">±50 mm</option>
+    <option value="100">±100 mm</option><option value="200">±200 mm</option><option value="500">±500 mm</option><option value="1000">±1,000 mm</option>
+  </select></label>
   <button id="undo" disabled>元に戻す</button>
   <button id="reset">配置を初期化</button>
   <button id="full">全画面</button>
@@ -40,8 +47,16 @@
   </aside>
   <main id="stage" aria-label="作業領域"></main>
 </div>
-<footer>模擬データ　<span class="input">入力 ━</span>　<span class="output">出力 ┅</span>　<span id="status" role="status"></span></footer>
+<footer>
+  <div id="edges">
+    <label>境界 <select id="boundary"></select></label>
+    <button id="decrease"></button><button id="increase"></button>
+  </div>
+  <span>模擬データ　<span class="input">入力 ━</span>　<span class="output">出力 ┅</span></span>
+  <span id="status" role="status"></span>
+</footer>
 <script src="split.js"></script>
+<script src="plot.js"></script>
 <script src="lab.js"></script>
 </body>
 </html>

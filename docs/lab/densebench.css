@@ -1,17 +1,6 @@
 /* Densebench Design • .dbds の内側に適用する */
 .dbds {
   color-scheme: dark;
-  --dbds-bg: #000;
-  --dbds-control: #212121;
-  --dbds-hover: #393939;
-  --dbds-line: #444;
-  --dbds-border: #777;
-  --dbds-text: #eee;
-  --dbds-muted: #bbb;
-  --dbds-label: #9cdbff;
-  --dbds-accent: #52baff;
-  --dbds-focus: #ffa500;
-  --dbds-font: "Segoe UI", "Yu Gothic UI", sans-serif;
   --dbds-body: 16px;
   --dbds-heading: 18px;
   --dbds-data: 15px;

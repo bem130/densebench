@@ -10,7 +10,7 @@ create-missing = false
 [output.html]
 default-theme = "navy"
 preferred-dark-theme = "navy"
-additional-css = ["theme/book.css"]
+additional-css = ["docs/lab/palette.css", "theme/book.css"]
 additional-js = ["theme/interactions.js"]
 git-repository-url = "https://github.com/bem130/densebench"
 site-url = "/densebench/"

@@ -1,0 +1,22 @@
+/* Densebench default palette, shared by the reference and the examples. */
+:root {
+  --dbds-bg: #000;
+  --dbds-panel: #0b0b0b;
+  --dbds-control: #212121;
+  --dbds-hover: #393939;
+  --dbds-grid: #292929;
+  --dbds-line: #444;
+  --dbds-border: #777;
+  --dbds-text: #eee;
+  --dbds-muted: #bbb;
+  --dbds-label: #9cdbff;
+  --dbds-label-line: #477b95;
+  --dbds-accent: #52baff;
+  --dbds-focus: #ffa500;
+  --dbds-selected: #123345;
+  --dbds-pressed: #045908;
+  --dbds-done: #90ed96;
+  --dbds-done-bg: #07370b;
+  --dbds-pending: #ffba3c;
+  --dbds-pending-bg: #412900;
+}
