@@ -23,7 +23,9 @@ summary { color: var(--dbds-label); margin-top: .4rem; }
 .pane.active { border-color: var(--dbds-label-line); }
 .pane .head { display:flex; align-items:center; gap: .2rem; background: var(--dbds-panel); padding: .14rem .2rem; }
 .pane.active .head { background: var(--dbds-selected); }
-.pane .grip { flex: 1; min-width: 0; cursor: grab; touch-action: none; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; text-align: left; border: none; background: transparent; }
+.pane .grip { flex: 1; min-width: 0; cursor: grab; touch-action: none; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; text-align: left; border: none; background: transparent; color: var(--dbds-emphasis); }
+.pane .grip[data-series=input] { color: var(--dbds-accent); }
+.pane .grip[data-series=output] { color: var(--dbds-focus); }
 .pane .grip::before { content: '⠿ '; color: var(--dbds-label); }
 .pane .head button { font-size: .86rem; padding: 0 .3rem; }
 .pane .view { overflow: auto; padding: .45rem; }

@@ -1,6 +1,5 @@
 /* Densebench Design • .dbds の内側に適用する */
 .dbds {
-  color-scheme: dark;
   --dbds-body: 16px;
   --dbds-heading: 18px;
   --dbds-data: 15px;
@@ -16,6 +15,7 @@
 .dbds, .dbds *, .dbds *::before, .dbds *::after { box-sizing: border-box; }
 .dbds :where(h1, h2, h3, p, pre, figure) { margin: 0; }
 .dbds :where(h1, h2, h3) { font-size: var(--dbds-heading); font-weight: 600; }
+:where(.dbds) :where(h1, h2, h3, h4, h5, h6, strong, b, em) { color: var(--dbds-emphasis); }
 .dbds :where(small, .dbds-note) { font-size: var(--dbds-small); color: var(--dbds-muted); }
 .dbds :where(a) { color: var(--dbds-label); text-underline-offset: 2px; }
 .dbds :where(button, select, input[type=number]) {
@@ -26,7 +26,7 @@
   border: 1px solid var(--dbds-border);
   border-radius: var(--dbds-radius);
   font: 600 var(--dbds-data)/1.5 var(--dbds-font);
-  color: white;
+  color: var(--dbds-text);
   background: var(--dbds-control);
 }
 .dbds :where(input[type=number]) {
@@ -36,7 +36,7 @@
 .dbds :where(button, select, summary) { cursor: pointer; }
 .dbds :where(button, select):where(:hover:not(:disabled)) {
   background: var(--dbds-hover);
-  border-color: white;
+  border-color: var(--dbds-text);
 }
 .dbds :disabled { opacity: .45; cursor: default; }
 .dbds :focus-visible { outline: 2px solid var(--dbds-focus); outline-offset: 1px; }

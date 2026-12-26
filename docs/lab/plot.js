@@ -27,16 +27,21 @@ const DensebenchPlot = (() => {
     return { x:ticks(0,10*xIntervals,1/xIntervals), y:ticks(-divisions,divisions,extent/divisions) };
   }
 
+  // Data is constant in this example. Geometry depends on these five inputs.
+  const rendered = new WeakMap();
   function draw(svg, extent) {
     const {width:w,height:h} = svg.getBoundingClientRect();
     if (!w || !h) return;
     const em = parseFloat(getComputedStyle(svg).fontSize);
+    const series = svg.dataset.series;
+    const key = [series, extent, w, h, em].join('/');
+    if (rendered.get(svg) === key) return;
+    svg.replaceChildren();
     const left = Math.ceil(em*Math.max(2.6,(String(extent).length+1)*.56+.6));
     const right = w-1.5*em;
     const top = em*.58, bottom = h-1.35*em;
     const px = t => left + (right-left)*t/10;
     const py = d => top + (bottom-top)*(extent-d)/(2*extent);
-    const series = svg.dataset.series;
     const {x,y} = axes(extent,right-left,bottom-top,em);
     function add(tag,attributes,label) {
       const el = document.createElementNS(svg.namespaceURI,tag);
@@ -66,6 +71,7 @@ const DensebenchPlot = (() => {
         add('polyline',{fill:'none',class:key,points});
       }
     }
+    rendered.set(svg,key);
   }
   return { axes, samples, draw };
 })();

@@ -1,15 +1,17 @@
 # Densebench Design System
 
-Densebench は、対象の操作と結果の観察・比較を同じ画面で行うための GUI デザインシステムである。高密度の操作部、伸縮する作業領域、利用者の指定を優先する自動調整を組み合わせる。
+Densebench は、描画、回路設計、テキスト編集、計測、分析などに用いる高密度な作業環境のための GUI デザインシステムである。主領域を広く確保し、操作部品を左端または上端に集約する。ダークモードを既定とし、ライトモードにも切り替えられる。
 
-[設計書](https://bem130.github.io/densebench/) · [操作見本](https://bem130.github.io/densebench/lab/) · [目次](docs/SUMMARY.md)
+[設計書](https://bem130.github.io/densebench/) · [操作部品の見本](https://bem130.github.io/densebench/controls.html) · [分割と配置の見本](https://bem130.github.io/densebench/lab/) · [目次](docs/SUMMARY.md)
 
 ## 設計書
 
 - [原則](docs/principles.md)で、作業の目的に照らして設計案を評価する。
 - [機能の選定](docs/decisions.md)で、固定する条件と利用者が変更できる範囲を決める。
 - [状態と操作](docs/state.md)で保持する値と再計算する値を区別し、[入力方法と操作の等価性](docs/input.md)でマウス、トラックパッド、キーボード、タッチに共通の動作を定める。
-- [領域の配分](docs/space.md)、[分割と配置換え](docs/split.md)、[グラフの比較](docs/charts.md)から、目的に対応する規則を参照する。
+- [領域の配分](docs/space.md)と[分割と配置換え](docs/split.md)で画面構成を決め、[視覚表現](docs/visual.md)で配色と書体を確認する。
+- [編集の確定・履歴・保存](docs/editing.md)を基に、[描画と盤面の編集](docs/canvas.md)や[テキスト編集](docs/text.md)で変更を確定する単位を決める。
+- [階層とエクスプローラー](docs/workspace.md)と[グラフの比較](docs/charts.md)で、対象の探索や照合に必要な情報を選ぶ。
 - [設計の検証](docs/review.md)で、画面の変化や操作の前後に維持すべき状態を確認する。
 
 [操作見本](docs/examples.md)では、模擬信号を使って分割、配置換え、最大化、表示対象の変更、UI 倍率の調整を確認できる。[数値入力とスライダー](https://bem130.github.io/densebench/numeric.html#range)には、利用可能な幅に応じて目盛りを拡張または移動する操作例がある。
@@ -26,7 +28,7 @@ python -m http.server 8000 --directory book
 
 [ローカルの設計書](http://localhost:8000/)を開く。執筆時は `mdbook serve` で変更を逐次確認できる。
 
-`main` へのプッシュ時に GitHub Actions がテストとビルドを実行し、GitHub Pages に配信する。`tools/build.py` はビルド時のコミットを各ページに埋め込む。作業ツリーに変更がある場合、ローカル版には「編集中」と表示する。
+`main` へのプッシュ時に GitHub Actions がテストとビルドを実行し、GitHub Pages に配信する。`tools/build.py` はビルド時のコミットを各ページに埋め込む。各章と操作見本には、ページごとのタイトル、説明、公開 URL を含む Open Graph メタデータを付与する。作業ツリーに変更がある場合、ローカル版には「編集中」と表示する。
 
 ## ライセンス
 

@@ -1,5 +1,6 @@
 /* Densebench default palette, shared by the reference and the examples. */
 :root {
+  color-scheme: dark;
   --dbds-bg: #000;
   --dbds-panel: #0b0b0b;
   --dbds-control: #212121;
@@ -8,6 +9,7 @@
   --dbds-line: #444;
   --dbds-border: #777;
   --dbds-text: #eee;
+  --dbds-emphasis: #fff;
   --dbds-muted: #bbb;
   --dbds-label: #9cdbff;
   --dbds-label-line: #477b95;
@@ -19,4 +21,27 @@
   --dbds-done-bg: #07370b;
   --dbds-pending: #ffba3c;
   --dbds-pending-bg: #412900;
+}
+:root.light {
+  color-scheme: light;
+  --dbds-bg: #fff;
+  --dbds-panel: #f5f5f5;
+  --dbds-control: #e8e8e8;
+  --dbds-hover: #d6d6d6;
+  --dbds-grid: #ddd;
+  --dbds-line: #bbb;
+  --dbds-border: #707070;
+  --dbds-text: #151515;
+  --dbds-emphasis: #000;
+  --dbds-muted: #505050;
+  --dbds-label: #005980;
+  --dbds-label-line: #58859c;
+  --dbds-accent: #006da8;
+  --dbds-focus: #a64a00;
+  --dbds-selected: #cdeaff;
+  --dbds-pressed: #b1e8b5;
+  --dbds-done: #176221;
+  --dbds-done-bg: #e0f5e2;
+  --dbds-pending: #784300;
+  --dbds-pending-bg: #fff0cc;
 }

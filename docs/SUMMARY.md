@@ -20,16 +20,19 @@
 - [視覚表現](visual.md)
 - [選択と状態表示](selection.md)
 - [入力方法と操作の等価性](input.md)
+- [編集の確定・履歴・保存](editing.md)
 - [全画面・最大化・ズーム](focus.md)
 - [数値入力とスライダー](numeric.md)
 
 # 作業別の構成
 
-- [グラフの比較](charts.md)
-- [盤面と作図](canvas.md)
+- [描画と盤面の編集](canvas.md)
+- [テキスト編集](text.md)
 - [階層とエクスプローラー](workspace.md)
+- [グラフの比較](charts.md)
 
 # 操作例と評価
 
-- [操作見本](examples.md)
+- [操作部品の見本](controls.md)
+- [分割と配置の見本](examples.md)
 - [設計の検証](review.md)

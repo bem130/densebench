@@ -93,6 +93,7 @@ async function drawRecord(type, view) {
     if (pane) view.scrollTo(...(offsets.get(pane.dataset.key) || [0,0]));
   } catch {
     record = undefined;
+    view.dataset.failed = 'true';
     view.textContent='資料を読み込めない。接続を確認し、項目を再選択する。';
   }
 }
@@ -123,7 +124,6 @@ function draw(path, view) {
     view.classList.add('plot');
     svg.dataset.series=type;
     svg.setAttribute('role','img');
-    svg.setAttribute('aria-label',title(path)+'　時間 0～10 秒、変位 ±'+$('extent').value+' mm。測定値は数値表を参照。');
     view.append(svg);
   }
 }
@@ -162,12 +162,24 @@ function render() {
   }
   const last = document.activeElement.id;
   const position = [stage.scrollLeft, stage.scrollTop];
-  stage.replaceChildren();
+  // Keep the document and its scroll position when only the geometry changes.
+  // Rebuild on changes to the panel order so keyboard order follows the layout.
+  const old = [...stage.querySelectorAll('.pane')];
+  const ids = [...spec.panels.keys()];
+  const sameOrder = old.length === ids.length && old.every((panel,i) => panel.id === ids[i]);
+  if (!sameOrder) stage.replaceChildren();
+  else for (const bar of stage.querySelectorAll('.bar')) bar.remove();
   for (const [id,r] of spec.panels) {
+    const previous = sameOrder && $(id);
+    if (previous && previous.dataset.key === id + '/' + content[id] && !previous.lastChild.dataset.failed) {
+      bounds(previous,r);
+      continue;
+    }
     const panel = make('section','pane'), head = make('div','head');
     panel.id = id;
     panel.dataset.key = id + '/' + content[id];
     const grip = make('button','grip',id+'　'+title(content[id]));
+    grip.dataset.series = files[content[id]];
     grip.id = 'grip-'+id;
     grip.title = content[id]+' · 選択またはドラッグで配置換え';
     grip.onclick = () => updateFocus(id);
@@ -188,10 +200,16 @@ function render() {
     panel.append(head,view);
     panel.onpointerdown = () => updateFocus(id);
     bounds(panel,r);
-    stage.append(panel);
+    if (previous) previous.replaceWith(panel);
+    else stage.append(panel);
     view.scrollTo(...(offsets.get(panel.dataset.key) || [0,0]));
   }
-  for (const svg of stage.querySelectorAll('.plot svg')) DensebenchPlot.draw(svg,Number($('extent').value));
+  const extent = Number($('extent').value);
+  for (const svg of stage.querySelectorAll('.plot svg')) {
+    const name = title(content[svg.closest('.pane').id]);
+    svg.setAttribute('aria-label',name+'　時間 0～10 秒、変位 ±'+extent+' mm。測定値は数値表を参照。');
+    DensebenchPlot.draw(svg,extent);
+  }
   const boundary = $('boundary');
   const lastBoundary = boundary.value;
   boundary.replaceChildren();
@@ -344,11 +362,59 @@ $('size').onchange=e=>{
 };
 $('size').onkeydown=e=>{if(e.key==='Escape')e.target.value=$('range').value;if(['Enter','Escape'].includes(e.key))e.target.blur();};
 $('normal').onclick=()=>setScale(100);
-$('full').onclick=async()=>{
-  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
-  catch{say('この環境では全画面を利用できない。');}
+function syncPalette() {
+  let mode;
+  try { mode = localStorage.getItem('mdbook-theme'); } catch {}
+  $('mode').value = ['light', 'rust'].includes(mode) ? 'light' : 'navy';
+  applyPalette();
+}
+function applyPalette() {
+  const light = $('mode').value === 'light';
+  document.documentElement.classList.toggle('light', light);
+  document.querySelector('meta[name="theme-color"]').content = light ? '#fff' : '#000';
+}
+$('mode').onchange = () => {
+  applyPalette();
+  try { localStorage.setItem('mdbook-theme', $('mode').value); } catch {
+    say('この環境では配色を保存できない。');
+  }
 };
-document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'全画面解除':'全画面';};
+window.addEventListener('storage', e => {
+  if (e.key === 'mdbook-theme' || e.key === null) syncPalette();
+});
+window.addEventListener('pageshow', e => { if (e.persisted) syncPalette(); });
+syncPalette();
+
+// F11 can change the browser window without changing fullscreenElement.
+const fullscreenDisplay = matchMedia('(display-mode: fullscreen)');
+const browserHelp = 'ブラウザー側で全画面を解除する。F11 に対応する環境では F11 を押す。';
+function fullscreenMode() {
+  if (document.fullscreenElement) return 'page';
+  return fullscreenDisplay.matches ? 'browser' : 'window';
+}
+function syncFullscreen() {
+  const mode = fullscreenMode();
+  const button = $('full');
+  button.textContent = { window: '全画面', page: '全画面解除', browser: '全画面中（ブラウザーで解除）' }[mode];
+  button.title = mode === 'browser' ? browserHelp : '';
+  if (mode !== 'browser' && $('status').textContent === browserHelp) say('');
+}
+$('full').onclick = async () => {
+  const mode = fullscreenMode();
+  if (mode === 'browser') return say(browserHelp);
+  try {
+    if (mode === 'page') await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    say('この環境では全画面を切り替えられない。');
+  } finally {
+    syncFullscreen();
+  }
+};
+document.addEventListener('fullscreenchange', syncFullscreen);
+fullscreenDisplay.addEventListener('change', syncFullscreen);
+window.addEventListener('pageshow', syncFullscreen);
+syncFullscreen();
 narrow.onchange=()=>{showExplorer=null;render();};
 buildTree();
 render();
