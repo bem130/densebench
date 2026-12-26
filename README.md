@@ -2,13 +2,13 @@
 
 Densebench は、対象の操作と結果の観察・比較を同じ画面で行うための GUI デザインシステムである。高密度の操作部、伸縮する作業領域、利用者の指定を優先する自動調整を組み合わせる。
 
-[設計書を読む](https://bem130.github.io/densebench/) · [操作見本を開く](https://bem130.github.io/densebench/lab/) · [目次](docs/SUMMARY.md)
+[設計書](https://bem130.github.io/densebench/) · [操作見本](https://bem130.github.io/densebench/lab/) · [目次](docs/SUMMARY.md)
 
 ## 設計書
 
 - [原則](docs/principles.md)で、作業の目的に照らして設計案を評価する。
 - [機能の選定](docs/decisions.md)で、固定する条件と利用者が変更できる範囲を決める。
-- [領域の配分](docs/space.md)、[操作と部品](docs/split.md)、[作業別の構成](docs/charts.md)から、目的に対応する規則を参照する。
+- [領域の配分](docs/space.md)、[分割と配置換え](docs/split.md)、[グラフの比較](docs/charts.md)から、目的に対応する規則を参照する。
 - [設計の検証](docs/review.md)で、画面の変化や操作の前後に維持すべき状態を確認する。
 
 操作見本は、模擬信号を使って分割、配置換え、最大化、表示対象の変更、UI 倍率の調整を試すためのものである。
