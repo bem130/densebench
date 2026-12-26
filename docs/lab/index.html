@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分割と配置の操作見本 · Densebench</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="densebench.css">
+<link rel="stylesheet" href="lab.css">
+<body class="dbds">
+<header class="dbds-bar">
+  <a href="../examples.html">‹ 設計書</a>
+  <strong>配置の操作見本</strong>
+  <button id="files" aria-controls="explorer" aria-expanded="true">階層</button>
+  <label>配置 <select id="direction"><option value="auto">自動</option><option value="x">左右</option><option value="y">上下</option></select></label>
+  <button id="undo" disabled>元に戻す</button>
+  <button id="reset">配置を初期化</button>
+  <button id="full">全画面</button>
+  <span id="version"></span>
+</header>
+<div id="work">
+  <aside id="explorer">
+    <h1>エクスプローラー</h1>
+    <p class="dbds-note">項目を選ぶと、選択中のパネルに表示する。</p>
+    <div id="tree"></div>
+    <h2 class="dbds-section">配置換え</h2>
+    <p class="dbds-note">見出しをドラッグするか、次の欄で移動先を指定する。</p>
+    <div class="dbds-bar">
+      <label>移動元 <select id="source"></select></label>
+      <label>移動先 <select id="target"></select></label>
+      <select aria-label="移動先との関係" id="side"><option value="center">交換</option><option value="left">左へ</option><option value="right">右へ</option><option value="top">上へ</option><option value="bottom">下へ</option></select>
+      <button id="apply">適用</button>
+    </div>
+    <h2 class="dbds-section">数値の調整</h2>
+    <label for="size">UI 倍率</label>
+    <div class="dbds-bar">
+      <input type="range" id="range" min="80" max="150" step="1" value="100" aria-label="UI 倍率">
+      <input type="number" id="size" min="80" max="150" value="100">%
+      <button id="normal">100%</button>
+    </div>
+  </aside>
+  <main id="stage" aria-label="作業領域"></main>
+</div>
+<footer>模擬データ　<span class="input">入力 ━</span>　<span class="output">出力 ┅</span>　<span id="status" role="status"></span></footer>
+<script src="split.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

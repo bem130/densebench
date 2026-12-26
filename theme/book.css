@@ -1,0 +1,72 @@
+/* Densebench Design System */
+.navy {
+  --bg: #090b0e;
+  --fg: #e2e7ec;
+  --sidebar-bg: #101419;
+  --sidebar-fg: #c4ccd6;
+  --sidebar-active: #79d1ff;
+  --links: #86d6ff;
+  --inline-code-color: #b6e1ff;
+  --table-border-color: #323b44;
+  --table-header-bg: #152531;
+  --table-alternate-bg: #0e1319;
+  --icons: #9daebb;
+  --icons-hover: #f2f6fa;
+  --quote-bg: #131e25;
+  --quote-border: #75c8ff;
+  --theme-popup-bg: var(--sidebar-bg);
+}
+:root { --content-max-width: 96rem; --sidebar-target-width: 28rem; }
+body { font-family: "Segoe UI", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.sidebar { border-right: 1px solid var(--table-border-color); }
+.sidebar .sidebar-scrollbox { padding: 1.4rem 1.6rem; }
+.chapter { line-height: 1.55; font-size: 1.45rem; }
+.chapter li.part-title { font-size: 1.32rem; margin: 1.4rem 0 .35rem; color: var(--links); }
+.chapter li.chapter-item { margin: .2rem 0; }
+.chapter a { padding: .27rem .6rem; border-left: .2rem solid transparent; }
+.chapter a.active { border-color: currentColor; font-weight: bold; background: #509ed21c; }
+.menu-bar { border-bottom: 1px solid var(--table-border-color); }
+.menu-title { font-size: 1.55rem; letter-spacing: .02em; }
+.content main { line-height: 1.8; overflow-wrap: anywhere; padding-bottom: 2rem; }
+.content main h1 { font-size: 1.86em; line-height: 1.36; margin: 2.8rem 0 1.8rem; }
+.content main h2 { font-size: 1.35em; line-height: 1.5; margin: 3.4rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--table-border-color); }
+.content main h3 { font-size: 1.1em; margin: 2.2rem 0 .5rem; }
+.content main li + li { margin-top: .5rem; }
+.content main table { width: 100%; margin: 1.6rem 0; font-size: .94em; line-height: 1.62; }
+.content main table th, .content main table td { padding: .65rem 1rem; vertical-align: top; text-align: left; }
+.content main table th { font-weight: 600; }
+.content main table td:first-child { min-width: 6.5em; }
+.content main a:not(.header) { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.build-id { font: 1.28rem Consolas, monospace; align-self: center; white-space: nowrap; color: var(--links); padding: 0 .6rem; }
+main .db-figure { margin: 1.7rem 0; font-size: .94em; }
+.db-figure figcaption { margin-top: .6rem; }
+.db-plan { display: grid; gap: 4px; grid-template-columns: 1fr 4fr 2fr; grid-template-rows: 2fr 1fr; min-height: 16rem; }
+.db-plan > span { border: 1px solid #5687a4; background: #529dce20; display: grid; place-items: center; }
+.db-plan > .db-span { grid-row: span 2; }
+.db-plan > .db-major { border-color: #c99744; background: #f7a6241c; }
+.db-scale { border: 1px solid var(--table-border-color); padding: .8em; }
+.db-scale input, .db-scale button { font: inherit; color: inherit; background: var(--sidebar-bg); border: 1px solid var(--icons); padding: .16em .5em; }
+.db-scale input { width: 6em; text-align: right; font-variant-numeric: tabular-nums; }
+.db-scale button { cursor: pointer; }
+.db-rail { height: 4em; margin: 1em 2em 0; position: relative; touch-action: none; user-select: none; cursor: ew-resize; }
+.db-rail:focus-visible { outline: 2px solid var(--links); outline-offset: .4em; }
+.db-track { position: absolute; height: .24em; top: 1em; background: var(--icons); }
+.db-thumb { position: absolute; top: .56em; width: 1.1em; height: 1.1em; border-radius: 50%; background: var(--links); transform: translateX(-50%); }
+.db-rail span { position: absolute; transform: translateX(-50%); top: 1.8em; white-space: nowrap; font-size: .9em; font-variant-numeric: tabular-nums; }
+.db-rail [data-end] { font-weight: bold; }
+@media print { .db-scale { display: none; } }
+@media(max-width: 700px) {
+  .content main p a { overflow-wrap: normal; }
+  .db-rail { margin-inline: 2.6em; }
+  .db-rail span { font-size: .82em; }
+  .menu-title { display: none; }
+  .content main h1 { font-size: 1.5em; margin-top: 1.8rem; }
+  .content main h2 { margin-top: 2.6rem; }
+  .content main table { font-size: .91em; }
+  .content main table th, .content main table td { padding: .4rem .5rem; }
+  .content main table td:first-child { min-width: 4.2em; }
+  .content main ol, .content main ul { padding-left: 2rem; }
+}
+@media(max-width: 360px) {
+  .db-rail span:not([data-end]) { display: none; }
+}

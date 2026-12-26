@@ -1,0 +1,58 @@
+/* Densebench Design • .dbds の内側に適用する */
+.dbds {
+  color-scheme: dark;
+  --dbds-bg: #000;
+  --dbds-control: #212121;
+  --dbds-hover: #393939;
+  --dbds-line: #444;
+  --dbds-border: #777;
+  --dbds-text: #eee;
+  --dbds-muted: #bbb;
+  --dbds-label: #9cdbff;
+  --dbds-accent: #52baff;
+  --dbds-focus: #ffa500;
+  --dbds-font: "Segoe UI", "Yu Gothic UI", sans-serif;
+  --dbds-body: 16px;
+  --dbds-heading: 18px;
+  --dbds-data: 15px;
+  --dbds-small: 14px;
+  --dbds-gap: 4px;
+  --dbds-radius: 3px;
+  --dbds-target: 27px;
+  background: var(--dbds-bg);
+  color: var(--dbds-text);
+  font: var(--dbds-body)/1.5 var(--dbds-font);
+  accent-color: var(--dbds-accent);
+}
+.dbds, .dbds *, .dbds *::before, .dbds *::after { box-sizing: border-box; }
+.dbds :where(h1, h2, h3, p, pre, figure) { margin: 0; }
+.dbds :where(h1, h2, h3) { font-size: var(--dbds-heading); font-weight: 600; }
+.dbds :where(small, .dbds-note) { font-size: var(--dbds-small); color: var(--dbds-muted); }
+.dbds :where(a) { color: var(--dbds-label); text-underline-offset: 2px; }
+.dbds :where(button, select, input[type=number]) {
+  min-width: 0;
+  min-height: var(--dbds-target);
+  max-width: 100%;
+  padding: 1px 7px;
+  border: 1px solid var(--dbds-border);
+  border-radius: var(--dbds-radius);
+  font: 600 var(--dbds-data)/1.5 var(--dbds-font);
+  color: white;
+  background: var(--dbds-control);
+}
+.dbds :where(input[type=number]) {
+  background: var(--dbds-bg);
+  font-weight: 400;
+}
+.dbds :where(button, select, summary) { cursor: pointer; }
+.dbds :where(button, select):where(:hover:not(:disabled)) {
+  background: var(--dbds-hover);
+  border-color: white;
+}
+.dbds :disabled { opacity: .45; cursor: default; }
+.dbds :focus-visible { outline: 2px solid var(--dbds-focus); outline-offset: 1px; }
+.dbds-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dbds-gap); }
+.dbds-section { border-top: 1px solid var(--dbds-line); margin-top: 10px; padding-top: 6px; }
+@media (any-pointer: coarse) {
+  body.dbds { --dbds-target: 2.5rem; }
+}

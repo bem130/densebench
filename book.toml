@@ -1,0 +1,21 @@
+[book]
+title = "Densebench Design System"
+authors = ["bem130"]
+language = "ja"
+src = "docs"
+
+[build]
+create-missing = false
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+additional-css = ["theme/book.css"]
+additional-js = ["theme/interactions.js"]
+git-repository-url = "https://github.com/bem130/densebench"
+site-url = "/densebench/"
+no-section-label = true
+
+[output.html.fold]
+enable = true
+level = 2
