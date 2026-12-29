@@ -24,6 +24,7 @@ pub mod chart;
 pub mod font;
 #[cfg(feature = "multicore")]
 pub mod handoff;
+pub mod lcd;
 pub mod record;
 pub mod scanout;
 pub mod vga;

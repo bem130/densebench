@@ -88,7 +88,7 @@ def main():
         text = args.text.read_text(encoding="utf-8")
     else:
         # The example uses plain string literals for all labels.
-        text = "".join(label for name in ("scope.rs", "trace.rs", "signals.rs")
+        text = "".join(label for name in ("scope.rs", "trace.rs", "signals.rs", "../lcd/monitor.rs")
                        for label in re.findall(r'"([^"\n]*)"', (EXAMPLES / name).read_text(encoding="utf-8")))
     write(args.output or LABELS, subset(data, text), args.check)
 

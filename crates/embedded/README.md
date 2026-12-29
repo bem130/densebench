@@ -38,6 +38,36 @@ fn draw<D: DrawTarget<Color = BinaryColor>>(screen: &mut D) -> Result<(), D::Err
 
 [計測画面](examples/wvga/scope.rs)は 6 系統の模擬センサーの 17 信号について最新値を一覧に示し、選択した 3 信号の 2 秒分を波形として表示する。1 回の更新で時刻を 1/30 秒進め、表示列数の 1/60 を追加する。800 × 480 と 800 × 600 では 540 列中の 9 列、1280 × 720 では 1,020 列中の 17 列、1920 × 1080 では 1,620 列中の 27 列を更新する。信号を切り替えた場合や時刻が不連続な場合は 2 秒分を再集約する。表示用の集約結果から個々のサンプルは復元できない。記録には別途保存先が必要である。
 
+## 表示用メモリを備えた LCD
+
+[BufferedDisplay](src/lcd.rs) は `DrawTarget + OriginDimensions` を実装した描画先に、変更のある矩形を転送する。描画先が表示内容を保持することを前提とする。全画素の連続供給が必要な VGA には後述の走査構成を使用する。
+
+### 更新の契約
+
+1. 描画関数の入力を状態と画面寸法に限定する。時刻、配色、選択状態はすべて状態に含める。配置の基準は `Strip::screen_size()`、描画範囲は `bounding_box()` とする。任意の範囲に描画した結果は、全面描画で得られる同じ範囲と一致する必要がある。
+2. 通常は `present(state)` で前回と今回の描画結果を比較する。変更箇所を限定できる場合は `present_with_damage(state, damage)` を使う。`damage` は変化し得る全画素を含む矩形群を返す。物体の移動では移動前の位置も含める。`None` は全画面の比較、空の矩形群は変更なしを表す。
+3. `presented()` は転送が完了した状態を参照する。初回と転送失敗後は次の更新で全画面を送る。パネルのリセットや外部からの書き込みで表示内容が失われた場合は `invalidate()` を呼ぶ。
+
+### 作業領域と転送量
+
+現行の実装は画面を帯に分け、前回と今回の 2 帯分を作業領域に確保する。必要な要素数は `2 × 画面幅 × 帯の高さ` である。最小の高さは 1 行であり、幅 320 の RGB565 では 1,280 B である。これに前回の状態とドライバーの記憶域が加わる。画素の比較に要する時間は、指定した範囲の画素数に比例する。
+
+変更が離れた列に分布する場合は、未変更列が連続する箇所で転送を分割する。`with_merge_gap(n)` は 1 区間に含める未変更列の連続数の上限を指定する。既定値は 5 列である。SPI の見本では 1 矩形の指定に 11 B、1 画素の転送に 2 B を要する。掃引線が右端から左端へ移動する際も中央の未変更列を省略できる。
+
+### SPI の設定と検証
+
+`spi` feature で [ST7789 と ILI9341 の初期設定](src/lcd/spi.rs)を利用できる。[mipidsi の Builder](https://docs.rs/mipidsi/0.10.0/mipidsi/struct.Builder.html) で表示寸法、オフセット、回転、色順、色反転を変更できる。別のコントローラーでも、同じ描画先の契約を満たすドライバーを `BufferedDisplay` に渡せる。部分転送そのものに `spi` feature は不要である。
+
+[模擬計測の状態](examples/lcd/model.rs)は時刻、信号群、停止状態、配色からなる。`Model::update` が次の状態を返し、`Scene::project` が波形と最新値を導出する。前回の投影結果は連続する更新に限って再利用する。[描画関数](examples/lcd/monitor.rs)は画面寸法と投影結果を基に描画し、[RP2350 の入出力](../../firmware/rp2350/lcd.md)をファームウェアが担当する。
+
+[変更列の集約](../core/src/damage.rs)について、すべての変更列を入力し、確定した区間と最後の区間を転送すれば、全面更新と同じ値が得られることを Verus で証明した。変更範囲の網羅性、画素の変換、SPI のコマンド列は[ホストの実行テスト](examples/lcd.rs)で確認する。試験では、毎回再計算した波形と差分投影を照合し、SPI から復元した表示内容を全面描画と全画素で比較する。
+
+```sh
+cargo test --locked -p densebench-embedded --features spi --test lcd --example lcd
+cargo test --locked -p densebench-embedded --features spi --doc
+cargo run --locked -p densebench-embedded --features spi --example lcd
+```
+
 ## RP2350 の走査構成
 
 ### 800 × 480 のバッファ交換
@@ -171,3 +201,10 @@ python -B -X utf8 tools/resolution.py --json target/gallery/resolution.json
 ```
 
 `embedded` プロファイルの既定値は `z` である。上表の速度優先の条件では環境変数 `CARGO_PROFILE_EMBEDDED_OPT_LEVEL` を `3` に設定し、最後の 4 コマンドを再実行する。[比較ページ](../../tools/gallery/README.md)には最後に保存したプロファイルを使用する。
+
+SPI LCD の計測でも同じ環境変数を `3` に設定する。[計測結果と条件](../../firmware/rp2350/lcd.md)には、命令数と同じ更新回の SPI 転送量を組み合わせた推定値を示した。
+
+```sh
+cargo rustc --profile embedded --locked -p densebench-embedded --features spi --example lcd --target thumbv8m.main-none-eabihf -- -C link-arg=-Ttools/m33.x
+python -B -X utf8 tools/lcd.py --json target/gallery/lcd.json
+```

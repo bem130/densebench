@@ -1454,7 +1454,9 @@ version = "0.1.0"
 dependencies = [
  "densebench-core",
  "embedded-graphics",
+ "embedded-hal",
  "heapless",
+ "mipidsi",
  "pio",
  "serde_json",
 ]
@@ -1829,6 +1831,12 @@ dependencies = [
  "az",
  "byteorder",
 ]
+
+[[package]]
+name = "embedded-hal"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "361a90feb7004eca4019fb28352a9465666b24f840f5c3cddf0ff13920590b89"
 
 [[package]]
 name = "ena"
@@ -4006,6 +4014,16 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "mipidsi"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "790ebd28bd67addbccf41b1c0c188c26bb9f5bdcd91d4d6da9bd558e20d97a1d"
+dependencies = [
+ "embedded-graphics-core",
+ "embedded-hal",
 ]
 
 [[package]]

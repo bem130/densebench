@@ -94,14 +94,14 @@ fn at(id: usize, index: u64) -> Option<i32> {
     sample(id, (index * u64::from(period_us) / 1_000) as u32)
 }
 
-fn update_latest(end: u64, latest: &mut [Option<i32>; 17]) {
+pub(super) fn update_latest(end: u64, latest: &mut [Option<i32>; 17]) {
     for (id, rate) in RATES.into_iter().enumerate() {
         let last = (end * u64::from(rate)).div_ceil(30) - 1;
         latest[id] = at(id, last);
     }
 }
 
-fn collect<const W: usize>(id: usize, tick: u64, ticks: u32, data: &mut Envelope<W>) {
+pub(super) fn collect<const W: usize>(id: usize, tick: u64, ticks: u32, data: &mut Envelope<W>) {
     let rate = u32::from(RATES[id]);
     let start = tick * u64::from(rate);
     let first = start.div_ceil(30);

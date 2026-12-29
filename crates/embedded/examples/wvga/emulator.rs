@@ -20,11 +20,14 @@ pub fn measure(label: &CStr, f: impl FnOnce()) {
     let start = counter();
     f();
     let ticks = start.wrapping_sub(counter()) & 0xffffff;
+    write_count(label, ticks)
+}
+pub fn write_count(label: &CStr, value: u32) {
     write(label);
     write(c" ");
     let mut out = [0u8; 12];
     out[10] = b'\n';
-    let mut n = ticks;
+    let mut n = value;
     for i in (0..10).rev() {
         out[i] = b'0' + (n % 10) as u8;
         n /= 10;
