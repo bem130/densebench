@@ -1,6 +1,7 @@
 [
   {"file":"profile.json"},
   {"file":"resolution.json"},
+  {"file":"lcd.json"},
   {"file":"paint.js"},
   {"file":"scope-111.bin","section":"3 波形","title":"RGB111","meta":"3 bit · 8 色","note":"距離 2 系統と気圧。2 秒分の 436 点を模擬した。","view":"scope/111"},
   {"file":"scope-332.bin","section":"3 波形","title":"RGB332","meta":"8 bit · 256 色","note":"60 行ごとの描画結果を走査順に結合した。","view":"scope/332"},
@@ -21,6 +22,10 @@
   {"file":"web.png","section":"作業領域","title":"Web","meta":"Chromium","note":"ファイル選択、編集、プレビューと文書情報。","view":"workspace/web"},
   {"file":"gpui.png","section":"作業領域","title":"GPUI","meta":"Windows","note":"ファイル選択、文書の内容、プレビューと文書情報。","view":"workspace/gpui"},
   {"file":"egui.png","section":"作業領域","title":"egui","meta":"Windows","note":"ファイル選択、編集、プレビューと文書情報。","view":"workspace/egui"},
+  {"file":"scope-lcd240-565.bin","section":"SPI LCD","title":"距離・気圧","meta":"RGB565","note":"ST7789。白い縦線は掃引位置、赤い印は欠測を示す。","view":"lcd/scope240","dimensions":[240,240]},
+  {"file":"scope-lcd320-565.bin","section":"SPI LCD","title":"距離・気圧","meta":"RGB565","note":"ST7789・ILI9341。2 秒分の模擬値を 1 回 4 列ずつ更新する。","view":"lcd/scope320","dimensions":[320,240]},
+  {"file":"imu-lcd240-565.bin","section":"SPI LCD","title":"加速度 3 軸","meta":"RGB565","note":"ST7789。1 kHz の 3 軸を 180 列に集約した。","view":"lcd/imu240","dimensions":[240,240]},
+  {"file":"imu-lcd320-565.bin","section":"SPI LCD","title":"加速度 3 軸","meta":"RGB565","note":"ST7789・ILI9341。1 kHz の 3 軸を 240 列に集約した。","view":"lcd/imu320","dimensions":[320,240]},
   {"file":"scope-svga-332.bin","section":"800 × 600","title":"RGB332 距離・気圧","meta":"256 色","note":"距離 2 系統と気圧の 2 秒分。横軸は 540 列。走査順に描画した帯を結合した。","view":"svga/332","dimensions":[800,600]},
   {"file":"imu-svga-332.bin","section":"800 × 600","title":"RGB332 加速度","meta":"256 色","note":"1 kHz の加速度 3 軸の 2 秒分。横軸は 540 列。走査順に描画した帯を結合した。","view":"svga/imu332","dimensions":[800,600]},
   {"file":"scope-hd-111.bin","section":"1280 × 720","title":"RGB111 距離・気圧","meta":"8 色","note":"距離 2 系統と気圧の 2 秒分。横軸は 1,020 列。走査順に描画した帯を結合した。","view":"hd/111","dimensions":[1280,720]},

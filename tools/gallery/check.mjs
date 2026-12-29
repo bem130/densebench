@@ -21,7 +21,7 @@ try {
   const cards = page.locator('figure');
   const n = await cards.count();
   assert(n >= 10);
-  if (process.argv.includes('--all')) assert.equal(n,29);
+  if (process.argv.includes('--all')) assert.equal(n,33);
   const shape = await cards.evaluateAll(nodes => nodes.map(node => {
     const c = node.querySelector('canvas,img');
     const buffer = document.createElement('canvas');
@@ -42,7 +42,7 @@ try {
   }
   assert(counts['800x480']>=10);
   if (process.argv.includes('--all')) {
-    assert.deepEqual(counts,{'800x480':19,'800x600':2,'1280x720':4,'1920x1080':4});
+    assert.deepEqual(counts,{'240x240':2,'320x240':2,'800x480':19,'800x600':2,'1280x720':4,'1920x1080':4});
   }
   assert.equal(await page.locator('.overlap').count(),0);
   await page.locator('h2 button').first().tap();
@@ -236,6 +236,43 @@ try {
       assert((await page.locator('figure:visible .metrics b').textContent()).includes(projected));
       await page.setViewportSize({width:1440,height:900});
     }
+  }
+  if (counts['240x240']) {
+    await page.goto(url+'#lcd');
+    await page.locator('figure:visible canvas[width="240"]').first().waitFor();
+    assert.equal(await page.locator('figure:visible').count(),4);
+    assert.equal(await page.locator('#period').isVisible(),false);
+    if (await page.locator('#estimate').isVisible()) {
+      const label = page.locator('figure:visible .metrics b').last();
+      const first = await label.textContent();
+      assert.match(first,/推定最小余裕 \d+\.\d%/);
+      await page.locator('#cpi').selectOption('4');
+      assert.notEqual(await label.textContent(),first);
+    }
+    await page.goto(url+'#lcd/imu320');
+    const lcd = page.locator('figure:visible canvas[width="320"]');
+    await lcd.waitFor();
+    // Compare all channels with the high-byte-first SPI payload.
+    assert(await lcd.evaluate(async c => {
+      const bytes = new Uint8Array(await (await fetch('/imu-lcd320-565.bin')).arrayBuffer());
+      const pixels = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      return bytes.length*2 === pixels.length && pixels.every((v,i) => {
+        const offset = (i>>>2)*2;
+        const raw = (bytes[offset]<<8) | bytes[offset+1];
+        return v === [Math.round((raw>>>11)*255/31),Math.round((raw>>>5&63)*255/63),
+          Math.round((raw&31)*255/31),255][i%4];
+      });
+    }));
+    await page.locator('h2:visible button').tap();
+    assert.equal(await right.inputValue(),'scope-lcd320-565.bin');
+    await page.locator('#difference').click();
+    assert.equal(await page.locator('.delta canvas[width="320"]').count(),3);
+    await page.goto(url+'#lcd/scope240/imu320');
+    await page.locator('figure:visible canvas[width="240"]').waitFor();
+    assert.equal(await page.locator('.overlap').count(),0);
+    await page.setViewportSize({width:390,height:844});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.setViewportSize({width:1440,height:900});
   }
   await page.goto(url+'#missing/111/332');
   await page.waitForFunction(total=>document.querySelectorAll('figure:not([hidden])').length===total &&

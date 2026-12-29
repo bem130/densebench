@@ -8,18 +8,26 @@ async function pixels(file,[width,height]=[800,480]){
   if(!response.ok)throw Error(file);
   const bytes=new Uint8Array(await response.arrayBuffer());
   const rgb=file.endsWith('-332.bin');
+  const wide=file.endsWith('-565.bin');
   const size=width*height;
-  if(bytes.length!==(rgb?size:size*4/10))throw Error(file);
+  if(bytes.length!==(wide?size*2:rgb?size:size*4/10))throw Error(file);
   const c=document.createElement('canvas');
   c.width=width;c.height=height;
   const context=c.getContext('2d');
   const frame=context.createImageData(width,height),d=frame.data;
   const words=new DataView(bytes.buffer);
   for(let i=0;i<size;i++){
-    const v=rgb?bytes[i]:words.getUint32(Math.floor(i/10)*4,true) >>> (3*(i%10));
-    d[4*i]=rgb?(v>>5)*255/7:(v&1)*255;
-    d[4*i+1]=rgb?((v>>2)&7)*255/7:((v>>1)&1)*255;
-    d[4*i+2]=rgb?(v&3)*85:((v>>2)&1)*255;
+    if (wide) {
+      const v=words.getUint16(2*i,false);
+      d[4*i]=(v>>11)*255/31;
+      d[4*i+1]=((v>>5)&63)*255/63;
+      d[4*i+2]=(v&31)*255/31;
+    } else {
+      const v=rgb?bytes[i]:words.getUint32(Math.floor(i/10)*4,true) >>> (3*(i%10));
+      d[4*i]=rgb?(v>>5)*255/7:(v&1)*255;
+      d[4*i+1]=rgb?((v>>2)&7)*255/7:((v>>1)&1)*255;
+      d[4*i+2]=rgb?(v&3)*85:((v>>2)&1)*255;
+    }
     d[4*i+3]=255;
   }
   context.putImageData(frame,0,0);
@@ -35,7 +43,7 @@ async function canvasFrame(file) {
   frame.setAttribute('role','img');
   return frame;
 }
-let profile, raster, overlay = null, difference = null;
+let profile, raster, lcd, overlay = null, difference = null;
 function comparePixels(a, b) {
   const canvas = document.createElement('canvas');
   const width = canvas.width = a.width;
@@ -170,6 +178,17 @@ function timingRows(cpi) {
   }
   $('warnings').hidden = !$('timings').querySelector('.over');
 }
+function lcdEstimate(v, cpi) {
+  const samples = lcd?.samples[v.lcd];
+  if (!samples) return;
+  const times = samples.map(([instructions,bytes]) => instructions*cpi/150000 + bytes*8/(1000*lcd.spi_mhz));
+  const peak = Math.max(...times);
+  const bytes = Math.max(...samples.map(([,bytes]) => bytes));
+  const label = v.metrics.querySelector('b');
+  label.textContent = '推定最小余裕 ' + (100-peak*3).toFixed(1)+'%';
+  label.classList.toggle('over',peak>1000/30);
+  v.metrics.querySelector('span').textContent = '30 回/秒 · 最大 '+peak.toFixed(2)+' ms · 最大 '+bytes.toLocaleString('ja')+' B';
+}
 function estimates() {
   const period = Number($('period').value);
   const cpi = Number($('cpi').value);
@@ -177,6 +196,7 @@ function estimates() {
   if (raster) timingRows(cpi);
   const count = key => profile?.[key]?.instructions;
   for (const v of views) {
+    if (v.lcd) lcdEstimate(v, cpi);
     if (!v.fmt) continue;
     if (v.mode) {
       rasterEstimate(v, period, cpi);
@@ -258,6 +278,19 @@ function restoreView() {
   select(a ?? null, a && b && a !== b && a.size === b.size ? b : null, options.get('diff')==='1');
 }
 function fit() {
+  if (!solo && filter && !Number($('zoom').value)) {
+    const section = sections.get(filter);
+    if (section?.classList.contains('lcd')) {
+      const cards = visible();
+      const fixed = Math.max(...cards.map(v => Array.from(v.box.children)
+        .reduce((h, node) => h + (node === v.port ? 0 : node.offsetHeight), 0)));
+      const room = (main.clientHeight - section.firstChild.offsetHeight - 4) / Math.ceil(cards.length/2);
+      for (const v of cards) {
+        const width = Math.min(v.port.clientWidth, Math.floor(Math.max(240,room-fixed)*v.ratio));
+        v.plane.style.width = matchMedia('(min-width:900px)').matches ? width+'px' : '';
+      }
+    }
+  }
   if (overlay && !difference) {
     const scroll = !!Number($('zoom').value) && solo.port.scrollWidth > solo.port.clientWidth;
     solo.plane.classList.toggle('pan', scroll);
@@ -276,7 +309,7 @@ function fit() {
 new ResizeObserver(fit).observe(main);
 function comparisonNote() {
   if ([solo,overlay].some(v=>v.view === 'scope/sensor')) return ' Sensor 2027 は別の模擬信号の 15 秒分を表示する。';
-  if (solo.mode && solo.key !== overlay.key) return ' 左右の入力信号は異なる。';
+  if ((solo.mode || solo.lcd) && solo.key !== overlay.key) return ' 左右の入力信号は異なる。';
   return '';
 }
 function render() {
@@ -294,7 +327,7 @@ function render() {
     v.box.hidden = !!solo && v !== solo;
     v.port.style.maxHeight = '';
     v.plane.style.width = zoom ? v.width * zoom + 'px' : '';
-    v.plane.style.imageRendering = zoom ? 'pixelated' : 'auto';
+    v.plane.style.imageRendering = zoom || v.lcd ? 'pixelated' : 'auto';
     v.toggle.textContent = solo ? '一覧へ' : '拡大';
     v.titleNode.textContent = overlay && solo === v ? solo.title + ' ↔ ' + overlay.title : v.title;
     v.metaNode.textContent = (overlay && solo === v ? difference?.label ?? '境界比較' : v.meta) + ' · ' + v.size;
@@ -311,8 +344,9 @@ function render() {
   $('divider').hidden = !!difference;
   $('difference').setAttribute('aria-pressed', String(!!difference));
   const active = solo ? [solo] : selected;
+  $('estimateLabel').textContent = active.length && active.every(v=>v.lcd) ? '更新時間の余裕率' : 'CPU 余裕率の推計';
   const normal = active.some(v => v.fmt && !v.mode && profile);
-  $('estimate').hidden = !!overlay || (!timing && !active.some(v => v.fmt && (v.mode ? raster : profile)));
+  $('estimate').hidden = !!overlay || (!timing && !active.some(v => v.lcd ? lcd : v.fmt && (v.mode ? raster : profile)));
   $('rebuild').closest('label').hidden = !normal || !active.some(v=>v.fmt && !v.mode && v.key!=='trace');
   $('rateLabel').textContent = normal ? '更新' : '映像出力';
   $('period').options[0].textContent = normal ? '標準' : '標準（30 Hz）';
@@ -418,6 +452,11 @@ async function open() {
   tab('');
   for (const v of items) {
     if (v.file === 'paint.js') continue;
+    if (v.file === 'lcd.json') {
+      lcd = await (await fetch(v.file)).json();
+      $('spiClock').textContent = lcd.spi_mhz;
+      continue;
+    }
     if (v.file === 'profile.json' || v.file === 'resolution.json') {
       const data = (await (await fetch(v.file)).json()).estimates;
       if (v.file === 'profile.json') profile = data;
@@ -445,13 +484,18 @@ async function open() {
     } else if (binary) {
       const fields = v.file.slice(0,-4).split('-');
       v.key = fields[0];
-      v.fmt = fields.at(-1);
-      v.mode = fields.length===3 ? fields[1] : null;
+      if (fields.at(-1) === '565') {
+        v.lcd = fields.slice(0,2).join('_');
+        sections.get(v.section).classList.add('lcd');
+      } else {
+        v.fmt = fields.at(-1);
+        v.mode = fields.length===3 ? fields[1] : null;
+      }
     }
     const width = el.naturalWidth || el.width, height = el.naturalHeight || el.height;
     const port = box.querySelector('.viewport'), toggle = box.querySelector('button');
     const plane = box.querySelector('.plane');
-    const label = v.section + ' ' + v.title;
+    const label = v.section + ' ' + v.title + (v.lcd ? ' '+v.dimensions.join(' × ') : '');
     if (binary || web) el.setAttribute('aria-label',label);
     else el.alt = label;
     toggle.setAttribute('aria-label', label + ' の拡大と復元');

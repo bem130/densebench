@@ -23,7 +23,7 @@
   </div>
 </header>
 <div id="estimate" hidden>
-  <strong>CPU 余裕率の推計</strong>
+  <strong id="estimateLabel">CPU 余裕率の推計</strong>
   <label><span id="rateLabel">更新</span> <select id="period">
     <option value="0">標準</option>
     <option value="2">約 30 回/秒</option>
@@ -35,6 +35,7 @@
   <label><input id="rebuild" type="checkbox">全期間を再集計</label>
   <details>
     <summary>算出条件</summary>
+    <p>SPI LCD は 150 MHz、毎秒 30 回の更新を想定した。連続 60 回について、各回の命令数から求めた処理時間と、矩形指定を含む転送量から求めた SPI 通信時間（<span id="spiClock">9.375</span> MHz）を加算した。初期表示、表示切り替え、通信の待ち時間や信号間の間隔は含まない。</p>
     <p>QEMU の Cortex-M33 で推定した命令数に、仮定した平均サイクル数を乗じた。更新間隔に対する残り時間の割合を示す。負数は予算超過を表す。800 × 480 の条件は 150 MHz、1 走査 2,480,000 サイクルである。</p>
     <p>3 波形の集計対象は 2 秒分である。通常は 1/30 秒分の新着データを追加して再描画する。可変分割では描画のみを計上する。実機の DMA、割り込み、SRAM の競合、センサーの取得処理は含まない。</p>
     <p>標準の更新頻度は 3 波形で毎秒約 30 回、可変分割で毎秒約 60 回である。3 波形の余裕率は連続 60 回の平均と最小値を示す。「全期間を再集計」では初回の集計命令数を各回の描画命令数に加算する。更新の選択は時間予算のみを変更する。</p>
