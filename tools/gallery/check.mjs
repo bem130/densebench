@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { chromium } from '../size/node_modules/playwright/index.mjs';
 
 const url = process.env.DBDS_GALLERY_URL ?? 'http://127.0.0.1:4185/';
-const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+// Headless Shell keeps display-mode: fullscreen after CDP restores the window.
+// Use full Chromium in headless mode so both transitions reach the page.
+const browser = await chromium.launch(process.env.CHROMIUM_PATH
+  ? {executablePath:process.env.CHROMIUM_PATH}
+  : {channel:'chromium'});
 try {
   const page = await browser.newPage({viewport:{width:1440,height:900},hasTouch:true});
   const errors = [];
