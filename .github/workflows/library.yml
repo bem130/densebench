@@ -1,0 +1,87 @@
+name: library
+
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: cargo test --workspace --locked
+      - run: cargo test --locked -p densebench-gpui --example desk
+
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Bare metal
+        run: |
+          rustup target add thumbv6m-none-eabi thumbv8m.main-none-eabihf riscv32imc-unknown-none-elf
+          cargo check --locked -p densebench-core --target thumbv8m.main-none-eabihf
+          python3 -B tools/k12x10.py --check
+          python3 -B tools/test_resolution.py
+          cargo test --locked -p densebench-core -p densebench-embedded
+          cargo test --locked -p densebench-embedded --features rp2350 --test vga --test scanout
+          cargo test --locked -p densebench-embedded --features multicore --test handoff --example wvga --example resolution
+          cargo check --locked -p densebench-embedded --features rp2350,multicore --target thumbv8m.main-none-eabihf
+          cargo build --locked -p densebench-embedded --example panel --profile embedded \
+            --target thumbv6m-none-eabi --target thumbv8m.main-none-eabihf --target riscv32imc-unknown-none-elf
+          rustup component add llvm-tools
+          objdump="$(rustc --print sysroot)/lib/rustlib/$(rustc --print host-tuple)/bin/llvm-objdump"
+          python3 -B firmware/rp2350/build_images.py --all --objdump "$objdump"
+      - name: Cortex-M33 rendering profile
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-arm
+          CARGO_PROFILE_EMBEDDED_OPT_LEVEL=3 cargo rustc --locked -p densebench-embedded --example wvga --profile embedded \
+            --target thumbv8m.main-none-eabihf -- -C link-arg=-Ttools/m33.x
+          python3 tools/m33.py
+          CARGO_PROFILE_EMBEDDED_OPT_LEVEL=3 cargo rustc --locked -p densebench-embedded --features multicore --example resolution --profile embedded \
+            --target thumbv8m.main-none-eabihf -- -C link-arg=-Ttools/m33.x
+          python3 -B tools/resolution.py
+          CARGO_PROFILE_EMBEDDED_OPT_LEVEL=3 cargo rustc --locked -p densebench-embedded --features multicore --example an521 --profile embedded \
+            --target thumbv8m.main-none-eabihf -- -C link-arg=-Ttools/an521.x
+          python3 -B tools/test_an521.py
+      - name: Verus
+        env:
+          VERSION: 0.2026.11.02.8bf68ee
+          SHA256: f3a0119292df8855e4435da8130bee1873b0e6a60c306accf81a08ea687bba3c
+        run: |
+          curl -fsSL "https://github.com/verus-lang/verus/releases/download/release/$VERSION/verus-$VERSION-x86-linux.zip" -o "$RUNNER_TEMP/verus.zip"
+          echo "$SHA256  $RUNNER_TEMP/verus.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/verus.zip" -d "$RUNNER_TEMP"
+          dir="$RUNNER_TEMP/verus-x86-linux"
+          rustup toolchain install "$(jq -r '.verus.toolchain | split(" ")[0]' "$dir/version.json")" --profile minimal
+          "$dir/verus" --crate-type=lib --edition=2024 crates/core/src/discrete.rs
+          "$dir/verus" --crate-type=lib --edition=2024 crates/core/src/projection.rs
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - run: |
+          rustup target add wasm32-unknown-unknown
+          npm ci --prefix web
+          npm ci --prefix tools/size
+          npm test --prefix web
+          npm run measure --prefix web
+          node tools/size/node_modules/playwright/cli.js install --with-deps chromium
+          node tools/size/browser.mjs
+          node tools/size/workspace.mjs
+      - name: Rendering comparison
+        run: |
+          cargo run --locked -p densebench-embedded --example frames
+          cargo run --locked -p densebench-embedded --example resolution
+          node tools/gallery/capture.mjs
+          python3 tools/gallery/serve.py --check
