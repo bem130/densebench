@@ -1,0 +1,24 @@
+.dbds-split {
+  --dbds-ground:#000; --dbds-text:#eee; --dbds-title:#fff; --dbds-edge:#333;
+  --dbds-bar:#191919; --dbds-accent:#52baff;
+  color-scheme:dark; background:var(--dbds-ground); color:var(--dbds-text);
+  display:grid; width:100%; height:100%; overflow:hidden; contain:layout paint;
+  min-width:0; min-height:0;
+}
+[data-theme=light] .dbds-split {
+  color-scheme:light; --dbds-ground:#fff; --dbds-text:#171717; --dbds-title:#000;
+  --dbds-edge:#aaa; --dbds-bar:#eee; --dbds-accent:#006da8;
+}
+.dbds-split > [hidden] {display:none}
+.dbds-pane {display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden}
+.dbds-pane > header {display:flex; align-items:center; gap:.3em; background:var(--dbds-bar); min-height:1.8em; padding-inline-start:.35em; overflow-x:auto; flex:none}
+.dbds-pane > header > span {flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:bold;color:var(--dbds-title)}
+.dbds-pane > header :is(button,select) {font:inherit; color:inherit; background:inherit; border:1px solid var(--dbds-edge); height:1.7em}
+.dbds-body {flex:1; min-height:0; overflow:auto}
+.dbds-grip {cursor:grab; touch-action:none; user-select:none}
+.dbds-divider {background:var(--dbds-edge); min-width:0; min-height:0}
+.dbds-split[data-resize] > .dbds-divider {touch-action:none; cursor:col-resize}
+.dbds-split[data-resize][data-axis=rows] > .dbds-divider {cursor:row-resize}
+.dbds-split[data-resize] > .dbds-divider:is(:hover,:focus-visible,:active) {background:var(--dbds-accent)}
+.dbds-split[data-drag] {user-select:none}
+.dbds-pane[data-drop] {outline:2px solid var(--dbds-accent); outline-offset:-2px}

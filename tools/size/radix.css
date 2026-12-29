@@ -1,0 +1,3 @@
+.rail { position:relative; display:flex; align-items:center; user-select:none; touch-action:none; height:2em; }
+.track { background:#777; height:4px; flex:1; }
+.thumb { display:block; width:1em; height:1em; background:#52baff; border-radius:50%; }

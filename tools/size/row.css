@@ -1,0 +1,5 @@
+main { display:flex; align-items:center; gap:.5em; color:#eee; background:#000; }
+main input[type=number] { width:5em; color:inherit; background:#000; border:1px solid #777; }
+main button { color:inherit; background:#212121; border:1px solid #777; min-height:2em; }
+main button:disabled { opacity:.45; }
+main input[type=range], main .rail { flex:1; accent-color:#52baff; }

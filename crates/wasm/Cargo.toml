@@ -1,0 +1,24 @@
+[package]
+name = "densebench-wasm"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+host-math = []
+layout = []
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+densebench-core = { path = "../core" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

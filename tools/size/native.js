@@ -1,0 +1,10 @@
+import {row} from './row.js';
+const {slot,show,connect}=row();
+const rail=document.createElement('input');
+rail.type='range';
+rail.min=1;
+rail.max=100;
+rail.setAttribute('aria-label','幅');
+slot.replaceWith(rail);
+rail.oninput=()=>show(rail.valueAsNumber);
+connect(n=>rail.value=n);
