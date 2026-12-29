@@ -1,0 +1,41 @@
+[package]
+name = "densebench-vga"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+default-run = "densebench-vga"
+
+[[bin]]
+name = "densebench-stream"
+path = "src/stream.rs"
+required-features = ["stream"]
+
+[workspace]
+
+[features]
+rgb332 = []
+scope = []
+imu = ["scope"]
+stream = ["embassy-rp/unstable-pac"]
+multicore = ["stream", "densebench-embedded/multicore"]
+hd = ["stream"]
+hd30 = ["hd"]
+svga = ["stream", "rgb332"]
+
+[dependencies]
+densebench-embedded = { path = "../../crates/embedded", features = ["rp2350"] }
+embedded-graphics = { version = "0.8.2", default-features = false }
+embassy-rp = { version = "0.10.0", features = ["rp235xa", "critical-section-impl", "executor-interrupt"] }
+embassy-executor = "0.10.0"
+cortex-m = "0.7.7"
+cortex-m-rt = "0.7.5"
+critical-section = "1.2"
+static_cell = "2.1"
+panic-halt = "1"
+
+[profile.release]
+lto = true
+opt-level = 3
+codegen-units = 1
+panic = "abort"
