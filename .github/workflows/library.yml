@@ -29,7 +29,10 @@ jobs:
           cargo test --locked -p densebench-core -p densebench-embedded
           cargo test --locked -p densebench-embedded --features rp2350 --test vga --test scanout
           cargo test --locked -p densebench-embedded --features multicore --test handoff --example wvga --example resolution
-          cargo check --locked -p densebench-embedded --features rp2350,multicore --target thumbv8m.main-none-eabihf
+          cargo test --locked -p densebench-embedded --features spi --test lcd --example lcd
+          cargo test --locked -p densebench-embedded --features spi --doc
+          cargo check --locked -p densebench-embedded --features rp2350,multicore,spi --target thumbv8m.main-none-eabihf
+          cargo check --locked -p densebench-embedded --features spi --target thumbv6m-none-eabi --target riscv32imc-unknown-none-elf
           cargo build --locked -p densebench-embedded --example panel --profile embedded \
             --target thumbv6m-none-eabi --target thumbv8m.main-none-eabihf --target riscv32imc-unknown-none-elf
           rustup component add llvm-tools
@@ -45,6 +48,9 @@ jobs:
           CARGO_PROFILE_EMBEDDED_OPT_LEVEL=3 cargo rustc --locked -p densebench-embedded --features multicore --example resolution --profile embedded \
             --target thumbv8m.main-none-eabihf -- -C link-arg=-Ttools/m33.x
           python3 -B tools/resolution.py
+          CARGO_PROFILE_EMBEDDED_OPT_LEVEL=3 cargo rustc --locked -p densebench-embedded --features spi --example lcd --profile embedded \
+            --target thumbv8m.main-none-eabihf -- -C link-arg=-Ttools/m33.x
+          python3 -B tools/lcd.py --json target/gallery/lcd.json
           CARGO_PROFILE_EMBEDDED_OPT_LEVEL=3 cargo rustc --locked -p densebench-embedded --features multicore --example an521 --profile embedded \
             --target thumbv8m.main-none-eabihf -- -C link-arg=-Ttools/an521.x
           python3 -B tools/test_an521.py
@@ -60,6 +66,7 @@ jobs:
           rustup toolchain install "$(jq -r '.verus.toolchain | split(" ")[0]' "$dir/version.json")" --profile minimal
           "$dir/verus" --crate-type=lib --edition=2024 crates/core/src/discrete.rs
           "$dir/verus" --crate-type=lib --edition=2024 crates/core/src/projection.rs
+          "$dir/verus" --crate-type=lib --edition=2024 crates/core/src/damage.rs
 
   web:
     runs-on: ubuntu-latest
@@ -83,5 +90,6 @@ jobs:
         run: |
           cargo run --locked -p densebench-embedded --example frames
           cargo run --locked -p densebench-embedded --example resolution
+          cargo run --locked -p densebench-embedded --features spi --example lcd
           node tools/gallery/capture.mjs
           python3 tools/gallery/serve.py --check
