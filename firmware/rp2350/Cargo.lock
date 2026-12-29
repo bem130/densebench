@@ -268,7 +268,9 @@ version = "0.1.0"
 dependencies = [
  "densebench-core",
  "embedded-graphics",
+ "embedded-hal 1.0.0",
  "heapless",
+ "mipidsi",
  "pio",
 ]
 
@@ -283,6 +285,7 @@ dependencies = [
  "embassy-executor",
  "embassy-rp",
  "embedded-graphics",
+ "embedded-hal-bus",
  "panic-halt",
  "static_cell",
 ]
@@ -517,6 +520,16 @@ version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c4c685bbef7fe13c3c6dd4da26841ed3980ef33e841cddfa15ce8a8fb3f1884"
 dependencies = [
+ "embedded-hal 1.0.0",
+]
+
+[[package]]
+name = "embedded-hal-bus"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "513e0b3a8fb7d3013a8ae17a834283f170deaf7d0eeab0a7c1a36ad4dd356d22"
+dependencies = [
+ "critical-section",
  "embedded-hal 1.0.0",
 ]
 
@@ -830,6 +843,16 @@ name = "micromath"
 version = "2.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b8215034f6bc076597465737e237afa33ca92c0f16c76647268a6953a4b7fcf"
+
+[[package]]
+name = "mipidsi"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "790ebd28bd67addbccf41b1c0c188c26bb9f5bdcd91d4d6da9bd558e20d97a1d"
+dependencies = [
+ "embedded-graphics-core",
+ "embedded-hal 1.0.0",
+]
 
 [[package]]
 name = "nb"

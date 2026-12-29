@@ -11,6 +11,11 @@ name = "densebench-stream"
 path = "src/stream.rs"
 required-features = ["stream"]
 
+[[bin]]
+name = "densebench-lcd"
+path = "src/lcd.rs"
+required-features = ["lcd"]
+
 [workspace]
 
 [features]
@@ -22,10 +27,14 @@ multicore = ["stream", "densebench-embedded/multicore"]
 hd = ["stream"]
 hd30 = ["hd"]
 svga = ["stream", "rgb332"]
+lcd = ["densebench-embedded/spi", "dep:embedded-hal-bus"]
+lcd-wide = ["lcd"]
+ili9341 = ["lcd-wide"]
 
 [dependencies]
 densebench-embedded = { path = "../../crates/embedded", features = ["rp2350"] }
 embedded-graphics = { version = "0.8.2", default-features = false }
+embedded-hal-bus = { version = "0.3", optional = true }
 embassy-rp = { version = "0.10.0", features = ["rp235xa", "critical-section-impl", "executor-interrupt"] }
 embassy-executor = "0.10.0"
 cortex-m = "0.7.7"

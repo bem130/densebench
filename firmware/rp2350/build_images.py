@@ -13,6 +13,12 @@ ROOT = HERE.parents[1]
 
 
 def variants(group):
+    if group in ("lcd", "all"):
+        yield "lcd-st7789-240x240", "densebench-lcd", ["lcd"]
+        yield "lcd-st7789-320x240", "densebench-lcd", ["lcd-wide"]
+        yield "lcd-ili9341-320x240", "densebench-lcd", ["ili9341"]
+    if group == "lcd":
+        return
     if group in ("wvga", "all"):
         for mode in ("scope", "imu", "trace"):
             for fmt in ("332", "111"):
@@ -39,7 +45,8 @@ def main():
     parser = argparse.ArgumentParser(description="Build HD 30 Hz RGB332 single/dual-core sensor demos by default.")
     parser.add_argument("--uf2", action="store_true", help="also convert with elf2uf2-rs and compare each block")
     group = parser.add_mutually_exclusive_group()
-    for flag, help_text in (("wvga", "only WVGA"), ("stream", "all streaming modes"), ("all", "all modes")):
+    for flag, help_text in (("wvga", "only WVGA"), ("stream", "all streaming modes"),
+                            ("lcd", "only SPI LCDs"), ("all", "all modes")):
         group.add_argument(f"--{flag}", dest="group", action="store_const", const=flag, help=help_text)
     parser.set_defaults(group="hd30")
     parser.add_argument("--objdump", help="path to llvm-objdump for static stack diagnostics")

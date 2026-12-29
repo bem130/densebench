@@ -1,8 +1,11 @@
-# RP2350 の VGA 出力
+# RP2350 の VGA 出力と SPI LCD
 
-Raspberry Pi Pico 2 の Arm コアを対象とする試作ファームウェアである。[800 × 480](src/main.rs) は画面または帯を保持して再送する。[800 × 600 以上](src/stream.rs)は先行描画した数帯を順に転送し、毎走査で画面全体を描画する。[描画比較](../../tools/gallery/README.md)には同じ描画関数を PC 上で実行した結果を掲載した。
+Raspberry Pi Pico 2 の Arm コアを対象とする試作ファームウェアである。VGA と SPI LCD には、それぞれ独立した実行ファイルを用意した。[描画比較](../../tools/gallery/README.md)で各構成の描画結果を確認できる。
 
-標準の試験条件は **1280 × 720、30 Hz、RGB332（256 色）** である。1 コア構成では Core 0 で集計と描画を完結し、Core 1 をアプリケーション用に確保する。2 コア構成は Core 1 に集計を移す場合の実装例である。どちらも PIO が同期信号と画素を出力し、DMA が画素を供給する。
+- [SPI LCD](lcd.md) は ST7789 の 240 × 240、320 × 240 と ILI9341 の 320 × 240 を対象とする。RGB565 で表示用メモリの一部を更新する。
+- VGA の [800 × 480](src/main.rs) は画面または帯を保持して再送する。[800 × 600 以上](src/stream.rs)は先行描画した数帯を順に転送し、毎走査で画面全体を描画する。
+
+VGA の標準の試験条件は **1280 × 720、30 Hz、RGB332（256 色）** である。1 コア構成では Core 0 で集計と描画を完結し、Core 1 をアプリケーション用に確保する。2 コア構成は Core 1 に集計を移す場合の実装例である。どちらも PIO が同期信号と画素を出力し、DMA が画素を供給する。
 
 ## 走査周波数と更新頻度
 
@@ -37,7 +40,7 @@ python -X utf8 firmware/rp2350/build_images.py --uf2
 | 距離 2 系統と気圧 | `densebench-hd30-scope-332.uf2` | `densebench-hd30-scope-332-dual.uf2` |
 | 加速度 3 軸 | `densebench-hd30-imu-332.uf2` | `densebench-hd30-imu-332-dual.uf2` |
 
-`--wvga` は 800 × 480 の 6 構成、`--stream` は 800 × 600 以上の 16 構成、`--all` は全 22 構成を生成する。
+`--lcd` は SPI LCD の 3 構成、`--wvga` は 800 × 480 の 6 構成、`--stream` は 800 × 600 以上の 16 構成、`--all` は全 25 構成を生成する。
 
 [検査スクリプト](check_image.py)はロード範囲、初期スタックポインター、リセットベクター、先頭 4 KiB 内の Arm Secure 用画像定義を確認する。ビルド時に[表示用の日本語字形](../../crates/embedded/fonts/README.md)だけが含まれることを確認し、[UF2 の各ブロック](https://github.com/microsoft/uf2)のファミリー ID、アドレス、順序、内容を ELF と照合する。
 
