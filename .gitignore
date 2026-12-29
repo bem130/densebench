@@ -1,2 +1,10 @@
 /book/
 /site/
+/target/
+/crates/wasm/target/
+/firmware/rp2350/target/
+__pycache__/
+/web/node_modules/
+/web/dist/
+/tools/size/node_modules/
+/tools/size/out/

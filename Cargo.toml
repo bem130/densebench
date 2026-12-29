@@ -1,0 +1,22 @@
+[workspace]
+members = ["crates/core", "crates/egui", "crates/gpui", "crates/embedded"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/bem130/densebench"
+
+[workspace.dependencies]
+densebench-core = { version = "0.1.0", path = "crates/core" }
+
+[profile.dev]
+debug = 0
+
+[profile.embedded]
+inherits = "release"
+opt-level = "z"
+codegen-units = 1
+lto = true
+panic = "abort"

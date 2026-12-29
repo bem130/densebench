@@ -1,0 +1,65 @@
+; One PIO block, three state machines at the same clock. Preload Y as documented.
+; 992 x 500 total, 800 x 480 visible. Five clocks per pixel.
+.program horizontal
+.wrap_target
+    set pins, 0 [5]
+    irq 1
+    set x, 10
+low:
+    jmp x-- low [31]
+    set pins, 1 [15]
+    mov x, y
+high:
+    jmp x-- high [31]
+    nop [6]
+.wrap
+
+.program vertical
+.wrap_target
+    mov x, y
+active:
+    wait 1 irq 1
+    irq 0
+    jmp x-- active
+    set x, 3
+front:
+    wait 1 irq 1
+    jmp x-- front
+    set pins, 1
+    set x, 9
+pulse:
+    wait 1 irq 1
+    jmp x-- pulse
+    set pins, 0
+    set x, 5
+back:
+    wait 1 irq 1
+    jmp x-- back
+.wrap
+
+.program pixels
+.wrap_target
+    wait 1 irq 0
+    set x, 25 [22]
+delay:
+    jmp x-- delay [30]
+    mov x, y
+pixel:
+    out pins, 3 [3]
+    jmp x-- pixel
+    set pins, 0
+.wrap
+
+; RRR GGG BB, four pixels per word. MOV PINS uses all eight OUT pins.
+.program pixels332
+.wrap_target
+    wait 1 irq 0
+    set x, 25 [22]
+delay332:
+    jmp x-- delay332 [30]
+    mov x, y
+pixel332:
+    out pins, 8 [3]
+    jmp x-- pixel332
+    mov pins, null
+.wrap
