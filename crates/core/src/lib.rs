@@ -13,6 +13,7 @@
 #![forbid(unsafe_code)]
 
 pub mod chart;
+pub mod damage;
 mod decimal;
 mod discrete;
 pub mod layout;
