@@ -16,7 +16,18 @@ Densebench Design System (DBDS) は、描画、回路設計、テキスト編集
 
 [操作見本](docs/examples.md)では、模擬信号を使って分割、配置換え、最大化、表示対象の変更、UI 倍率の調整を確認できる。[数値入力とスライダー](https://bem130.github.io/densebench/numeric.html#range)には、利用可能な幅に応じて目盛りを拡張または移動する操作例がある。
 
-## ビルドと配信
+## ライブラリの試作
+
+[描画比較](tools/gallery/README.md)では、Web、GPUI、egui、RGB111（8 色）、RGB332（256 色）の描画結果を 800 × 480 で比較できる。組み込み向けには 800 × 600、1280 × 720、1920 × 1080 の描画例も収録した。同じ解像度の画像を重ねて、画素の差や描画範囲を確認できる。
+
+- [作業領域と可変分割](workspace.md)に Web、GPUI、egui の起動方法と分割規則を収録した。
+- [組み込み向け描画](crates/embedded/README.md)では、波形の集約、embedded-graphics による描画、QEMU による命令数と余裕率の推定を扱う。
+- [RP2350 用ファームウェア](firmware/rp2350/README.md)では、PIO と DMA による走査、画面の更新、実機での計測方法を扱う。
+- [数値入力](prototype.md)には整数スライダーの使用例、共通の状態更新に対する検証、配信量比較を収録した。
+
+各パッケージは未公開である。
+
+## 設計書のビルドと配信
 
 Git、mdBook 0.5.4、Python 3、Node.js 22 以上を使用する。追加の Python パッケージや npm パッケージは不要である。
 
@@ -34,7 +45,7 @@ python -m http.server 8000 --directory book
 
 - ソースコード（HTML、CSS、JavaScript、ビルドスクリプト、テスト、設定を含む）には [MIT License](LICENSE-MIT) を適用する。
 - 文書、図、その他の非コード部分には [CC BY 4.0](LICENSE-CC-BY-4.0) を適用する。著作者は bem130 である。
-- 第三者の著作物には、それぞれのライセンスが適用される。
+- 第三者の著作物には、それぞれの利用条件が適用される。組み込み向けの日本語字形は [k12x10](crates/embedded/fonts/README.md) に由来する。
 
 標準書体 [Klee One](https://github.com/google/fonts/tree/main/ofl/kleeone) は Regular と SemiBold を WOFF2 形式で同梱する。書体には [SIL Open Font License 1.1](docs/lab/fonts/OFL.txt) が適用される。
 

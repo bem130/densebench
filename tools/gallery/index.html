@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:,">
+<title>描画比較 | Densebench Design System</title>
+<link rel="stylesheet" href="/gallery.css">
+</head>
+<body>
+<header>
+  <h1><span>DBDS</span> 描画比較</h1>
+  <nav aria-label="表示対象"></nav>
+  <div class="tools">
+    <label>倍率 <select id="zoom"><option value="0">自動</option><option value="1">原寸</option><option value="2">2 倍</option><option value="4">4 倍</option></select></label>
+    <button id="prev" hidden>前へ</button>
+    <button id="swap" hidden>次へ</button>
+    <button id="back" hidden>一覧へ</button>
+    <button id="full">全画面</button>
+    <button id="theme">ライト</button>
+    <a id="workspace" href="/workspace.html" target="_blank" rel="noopener">Web 操作見本 ↗</a>
+  </div>
+</header>
+<div id="estimate" hidden>
+  <strong>CPU 余裕率の推計</strong>
+  <label><span id="rateLabel">更新</span> <select id="period">
+    <option value="0">標準</option>
+    <option value="2">約 30 回/秒</option>
+    <option value="1">約 60 回/秒</option>
+  </select></label>
+  <label>仮定 <select id="cpi">
+    <option>1</option><option>1.5</option><option selected>2</option><option>2.5</option><option>3</option><option>4</option>
+  </select> サイクル/命令</label>
+  <label><input id="rebuild" type="checkbox">全期間を再集計</label>
+  <details>
+    <summary>算出条件</summary>
+    <p>QEMU の Cortex-M33 で推定した命令数に、仮定した平均サイクル数を乗じた。更新間隔に対する残り時間の割合を示す。負数は予算超過を表す。800 × 480 の条件は 150 MHz、1 走査 2,480,000 サイクルである。</p>
+    <p>3 波形の集計対象は 2 秒分である。通常は 1/30 秒分の新着データを追加して再描画する。可変分割では描画のみを計上する。実機の DMA、割り込み、SRAM の競合、センサーの取得処理は含まない。</p>
+    <p>標準の更新頻度は 3 波形で毎秒約 30 回、可変分割で毎秒約 60 回である。3 波形の余裕率は連続 60 回の平均と最小値を示す。「全期間を再集計」では初回の集計命令数を各回の描画命令数に加算する。更新の選択は時間予算のみを変更する。</p>
+    <p>高解像度では毎走査で全帯を描画する。800 × 600 は 120 MHz、HD とフル HD は 148.5 MHz である。HD の既定値は 30 Hz であり、60 Hz に変更できる。フル HD は 30 Hz 固定。上限は平均処理量と各帯の転送準備期限の両方を満たす最大の平均サイクル数である。毎走査に新着データの集計を含めた。</p>
+  </details>
+</div>
+<div id="compare" hidden>
+  <select id="left" aria-label="左側の描画"></select>
+  <input type="range" min="0" max="100" value="50" id="divider" aria-label="左側の表示割合">
+  <select id="right" aria-label="右側の描画"></select>
+  <button id="difference" aria-pressed="false">差分</button>
+  <button id="separate">単独表示</button>
+</div>
+<main aria-label="描画結果" hidden>
+  <section id="timings" hidden>
+    <div id="coreComparison" hidden>
+      <h2>コア別の余裕率　1280 × 720・30 Hz・256 色</h2>
+      <div id="extraWork">
+        <strong>Core 1 の追加処理</strong>
+        <label>頻度 <input id="rate" type="number" inputmode="numeric" required min="1" max="1000000" value="1000"> 回/秒</label>
+        <label>所要時間 <input id="us" type="number" inputmode="decimal" required min="0" max="1000000" step="any" value="0"> µs/回</label>
+        <button id="resetWork">初期化</button>
+        <output id="extraLoad" for="rate us"></output>
+      </div>
+      <div class="table-port" tabindex="0" aria-label="1 コア構成と 2 コア構成の比較">
+        <table>
+          <thead>
+            <tr><th rowspan="2" scope="col">信号</th><th rowspan="2" scope="col">1 コア<br>集計と描画</th><th colspan="3" scope="colgroup">2 コア</th></tr>
+            <tr><th scope="col">Core 0<br>描画</th><th scope="col">Core 1<br>集計と処理</th><th scope="col">更新期限<br>最小余裕</th></tr>
+          </thead>
+          <tbody id="coreRows"></tbody>
+        </table>
+      </div>
+      <p>Core 1 は新着データを集計し、Core 0 は各フレームの先頭で結果を反映する。下段は反映と集計の平均時間である。更新期限の余裕は、1 周期から反映、次の集計、追加処理の時間を差し引いて求める。追加処理は等間隔とし、1 周期に入る最大回数分を見込む。センサー通信やバス競合による遅延は別途考慮する。</p>
+    </div>
+    <h2>解像度と走査条件</h2>
+    <p>1 コアで 3 波形を集計、描画する場合の平均 CPU 余裕率。数値を選択すると、その条件の描画例を開く。</p>
+    <div class="table-port" tabindex="0" aria-label="走査条件の比較">
+      <table>
+        <thead><tr><th>解像度</th><th>映像出力</th><th>色数</th><th>距離・気圧</th><th>加速度 3 軸</th><th>画素バッファ</th><th>3 軸描画時の CPI 上限</th></tr></thead>
+        <tbody id="modeRows"></tbody>
+      </table>
+    </div>
+    <p id="warnings" hidden>※ 更新時間または転送準備の期限を超過する。平均余裕率が正の場合にも、一部の帯で遅延が生じ得る。</p>
+    <p>800 × 480 は約 60 Hz で走査し、2 走査ごとに 1 回更新する。ほかの解像度では毎走査で全画素を描画する。センサーの模擬時刻は 1 回の更新で 1/30 秒進む。</p>
+    <p>画素バッファは描画と転送に使用する領域の合計である。波形データやスタックは含まない。CPI 上限は加速度 3 軸を描画し、各帯の転送準備が間に合う 1 命令当たりの平均サイクル数の推定上限である。実機での表示とモニターの同期は未検証である。</p>
+  </section>
+</main>
+<footer>
+  <span id="status" role="status">描画結果を読み込み中</span>
+  <span>模擬データ · RGB はメモリ上の出力</span>
+  <small id="version"></small>
+</footer>
+<script type="module" src="/gallery.js"></script>
+</body>
+</html>
